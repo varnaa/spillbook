@@ -5,14 +5,14 @@ tags: [writing, spillbook, changelog]
 
 ## 1.0
 
-The first release of Spillbook.
+Spillbook 1.0 is the first release.
 
-- Every key sound now fades to silence. Before, most of them were cut off while still ringing.
-- The sound glides softer as you type faster and comes back as you slow down.
+- Spillbook copies pages, titles and settings from Clack on the first launch, leaving the old ones where they are.
+- New purple logo and app icon: a notebook spilling out planets.
 - Office Keyboard is the default sound.
-- The app is now called Spillbook. It was called Clack. On the first launch your pages, page titles and settings are copied across. The old copies are left where they are.
-- Requires macOS 11 or later. Runs on Apple silicon and Intel Macs.
-- New app icon.
+- Key sounds fade to silence now, instead of being cut off.
+- Volume drops as you type faster and returns when you slow down.
+- Runs on macOS 11 or later, on Apple silicon and Intel Macs.
 
 ## Earlier, as Clack
 

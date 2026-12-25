@@ -7,7 +7,7 @@ from frame import lights,mask
 import audio
 name=sys.argv[1]; FPS=60; BR=str(audio.ROOT/'brand')+'/'; OUT=str(audio.ROOT/'media')+'/'
 F=json.load(open(name+'.film.json')); L=json.load(open(name+'/log.json')); W,H=F['W'],F['H']; sq=W==H
-st=L['states']; ts=[s['t'] for s in st]; pw,ph=L['w'],L['h']; NIGHT=(10,15,30); GREEN=(74,222,128)
+st=L['states']; ts=[s['t'] for s in st]; pw,ph=L['w'],L['h']; NIGHT=(42,11,102); GOLD=(255,189,0)
 font=functools.lru_cache(None)(lambda z:ImageFont.truetype(BR+'courier-prime-latin-400-normal.ttf',z))
 ease=lambda x:(lambda x:x*x*x*(x*(6*x-15)+10))(max(0,min(1,x)))
 CY=H/2-10 if not sq else 500; TOP=45 if not sq else 40
@@ -38,7 +38,7 @@ def wrap(text,z,maxw,d,split=False):
 def caption(cv,c,al):
     z=58 if not sq else 46; f=font(z); lay=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(lay)
     if c['accent']:
-        rows=[[(c['accent'],GREEN)]+([('  '+c['text'],(255,255,255))] if c['text'] else [])]
+        rows=[[(c['accent'],GOLD)]+([('  '+c['text'],(255,255,255))] if c['text'] else [])]
     else: rows=[[(x,(255,255,255))] for x in wrap(c['text'],z,W-(260 if not sq else 90),d,True)]
     lh=int(z*1.12); bw=max(sum(text_w(d,s,f) for s,_ in r) for r in rows); bh=lh*len(rows); cy=H-(78 if not sq else 82)
     d.rounded_rectangle((W/2-bw/2-34,cy-bh/2-16,W/2+bw/2+34,cy+bh/2+16),24,fill=NIGHT+(255,))
@@ -75,7 +75,6 @@ def draw(k):
     _,i,camera,cp,kind,p=k; im=load(i)
     cv=window_frame(im,camera)
     if kind and kind.startswith('sheet'): cv=sheet_overlay(cv,kind,camera,p)
-    if kind=='file': cv=file_overlay(cv,p)
     if cp: caption(cv,F['caps'][cp[0]],cp[1])
     return cv.tobytes()
 def window_frame(im,camera):
@@ -91,7 +90,7 @@ def window_frame(im,camera):
     rr=round(12*S) if x0>0 or x1<W else 1
     full=mask(round(x1)-round(x0),round(y1)-round(y0),rr)
     m=full.crop((a-round(x0),b-round(y0),c-round(x0),d-round(y0)))
-    e=Image.new('RGB',(W,H),(62,70,92))
+    e=Image.new('RGB',(W,H),(138,75,224))
     cv.paste(e.crop((0,0,c-a+4,d-b+4)),(a-2,b-2),mask(c-a+4,d-b+4,rr+2) if a>0 and c<W else None)
     cv.paste(part,(a,b),m)
     return cv
@@ -104,18 +103,6 @@ def sheet_overlay(cv,kind,camera,p):
     X,Y=int(W/2-sh.width/2),int(TOP+ph*S/2-sh.height/2+4-24*(1-p)); r=48
     bx=(X,Y,X+sh.width,Y+sh.height); under=cv.copy(); shadow(cv,bx,r,.4)
     ImageDraw.Draw(cv).rounded_rectangle(bx,r,fill=(246,247,250)); cv.paste(sh,(X,Y),sh)
-    return Image.blend(under,cv,p)
-def file_overlay(cv,p):
-    """The saved page shown as a plain Markdown file."""
-    paper,bar,ink=(255,255,255),(238,242,250),(23,38,74)
-    under=cv.copy(); cv=Image.blend(cv,Image.new('RGB',(W,H),NIGHT),.82)
-    bx=(200,130,1720,850); shadow(cv,bx,28); dr=ImageDraw.Draw(cv)
-    dr.rounded_rectangle(bx,28,fill=paper)
-    dr.rounded_rectangle((200,130,1720,230),28,fill=bar); dr.rectangle((200,190,1720,230),fill=bar)
-    dr.text((250,184),'The last train.md',font=font(52),fill=ink,anchor='lm'); yy=310
-    for para in open(f'{name}/page.md').read().split('\n'):
-        for ln in (wrap(para,50,1400,dr) if para else ['']):
-            dr.text((250,yy),ln,font=font(50),fill=ink,anchor='lm'); yy+=68
     return Image.blend(under,cv,p)
 def render():
     """Writes the film, its poster picture and its captions into media/."""

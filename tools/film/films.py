@@ -1,5 +1,6 @@
 """Builds the timed key script for each film."""
 import json,random
+from words import WAY,PLACE,STORY,CHOOSE
 Q=lambda t: round(round(t*60)/60,6)
 class S:
     def __init__(s,seed): s.o=[]; s.t=0.; s.r=random.Random(seed); s.caps=[]; s.cam=[]; s.over=[]; s.marks={}
@@ -61,7 +62,7 @@ def demo_speeding_up(s,big,full,left,fl):
     s.type('my w',.19); s.view(S=big,sx=left)
     s.type('ya',.17); s.wait(.24); s.key('\b',.19); s.key('\b',.17); s.wait(.07)
     s.type('ay',.15); s.view(S=full,sx=fl); s.type(' one day.',.15); s.wait(.5)
-    s.cap('Go faster. It goes softer.',3.75)
+    s.cap('The sounds soften when you type fast.',3.75)
     s.type(" I'll find my place someday, to tell my story",.066,False); s.view(S=full,sx=fl); s.key('.',.3)
 
 def demo_every_keyboard(s,full,rev,fl,rl):
@@ -76,7 +77,7 @@ def demo_every_keyboard(s,full,rev,fl,rl):
         s.op('theme',s=theme); s.op('pack',s=pack); s.cap(theme,None,accent=pack)
         s.key(text[0],.2); s.type(text[1:],.094,False); s.wait(.05)
     s.wait(.35); s.view(S=full,sx=fl); s.wait(.8); s.view(S=rev,sx=rl)
-    s.caps[-1]['b']=s.t-.45; s.cap('Same thought. Eight moods.',1.7,t=s.t-.4); s.wait(1.3)
+    s.caps[-1]['b']=s.t-.45; s.cap('No pressure, no performance.',1.7,t=s.t-.4); s.wait(1.3)
 
 # The walkthrough.
 
@@ -100,31 +101,31 @@ def walk_first_page(s):
     s.op('theme',s='Moonlight'); s.op('pack',s='Office Keyboard')
     s.op('new',s=''); s.op('focus',s='title'); s.op('header',on=False); s.op('auto',on=True); s.op('header',on=False)
     s.view(**FAR); s.t=.35; s.cap('Start a page. Give it a name.'); s.wait(1.2)
-    s.type('The long way home',.15); s.wait(.5); s.key('\n',.8)
-    s.cap('Take it slow.'); s.type('The bus was late, so I walked,',.21); s.wait(.35)
-    s.cap('Or let it pour. It gets softer.')
-    s.type(' and by the bakery the whole story had spilled out.',.07,False); s.wait(1.4)
+    s.type('One day',.15); s.wait(.5); s.key('\n',.8)
+    s.cap('Just dump your thoughts and move on.'); s.type(WAY,.21); s.wait(.35)
+    s.cap('The sounds soften when you type fast.')
+    s.type(' '+PLACE+' '+STORY,.07,False); s.wait(1.4)
 
 def walk_keyboards(s):
-    s.op('theme',s='Midnight Press'); s.op('new',s='Sound check'); s.op('focus',s='body'); s.op('header',on=False)
+    s.op('theme',s='Midnight Press'); s.op('new',s='Untitled'); s.op('focus',s='body'); s.op('header',on=False)
     s.cap('Pick from 15 keyboards.'); s.wait(1.7)
-    for text,pack in [('One for the morning. ','Typewriter'),('One for bad ideas. ','Cherry MX Blue'),
-                      ('One for letters. ','Topre'),('One for long lists. ','Kailh Box Navy'),
-                      ('One for late nights. ','Laptop Keys'),('One for fun.','Terminal')]:
+    for text,pack in [("I'll find my way ",'Typewriter'),('one day. ','Cherry MX Blue'),
+                      ("I'll find my place ",'Topre'),('someday, ','Kailh Box Navy'),
+                      ('to tell ','Laptop Keys'),('my story.','Terminal')]:
         s.op('pack',s=pack); s.cap('',accent=pack); s.type(text,.105,False); s.wait(.32)
     s.wait(.7)
 
 def walk_themes(s):
-    s.op('pack',s='Alpaca'); s.op('new',s='Any light you like'); s.op('focus',s='body')
-    s.op('text',s='Dark for the night shift. Paper for the morning after.'); s.op('header',on=False)
+    s.op('pack',s='Alpaca'); s.op('new',s='Untitled'); s.op('focus',s='body')
+    s.op('text',s=WAY+' '+PLACE); s.op('header',on=False)
     s.cap('Pick from 8 themes.'); s.wait(1.5)
     for number,theme in enumerate(THEMES,1):
         s.op('theme',s=theme); s.tap(str(number),.09); s.cap('',accent=theme); s.wait(1.12)
 
 def walk_chapter(s):
     s.op('pack',s='Office Keyboard'); s.op('new',s='Chapter One'); s.op('focus',s='body'); s.op('header',on=False)
-    s.cap('Open a chapter.'); s.wait(.5); s.type('The house on the pier had been empty for years.',.105); s.wait(.5)
-    s.op('caret',s='The house'); s.view(**FAR); s.wait(.7); s.view(**NEAR)
+    s.cap('Open a chapter.'); s.wait(.5); s.type(CHOOSE,.105); s.wait(.5)
+    s.op('caret',s='This is'); s.view(**FAR); s.wait(.7); s.view(**NEAR)
     s.cap('Press / to add an ornament.'); s.wait(.5); s.tap('/',.09); s.wait(.7)
     s.op('style',k='chapter',s='Victorian'); s.wait(1.9)
     s.cap('Start with a vintage initial.'); s.wait(.7); s.op('initial'); s.wait(.9)
@@ -133,22 +134,18 @@ def walk_chapter(s):
 
 def walk_highlights(s):
     s.op('theme',s='Ivory Paper'); s.op('size',v=30); s.op('center',on=False)
-    s.op('new',s='The last train'); s.op('focus',s='body')
-    s.op('text',s='The train was late. The station was empty, and the light above the platform kept humming.'
-                  '\n\nI counted the light, the train, the clock. Nothing moved. Then the light went out.')
+    s.op('new',s='Untitled'); s.op('focus',s='body')
+    s.op('text',s='\n'.join([WAY,PLACE,STORY,CHOOSE]))
     s.op('header',on=False)
     s.cap('Highlight the lines worth keeping.'); s.wait(1.1)
-    for line,ink in [('The train was late.',0xFFCA46),('Nothing moved.',0xF38FBA),
-                     ('Then the light went out.',0x56C8DB)]:
+    for line,ink in [(WAY,0xFFCA46),(PLACE,0xF38FBA),(CHOOSE,0x56C8DB)]:
         s.op('select',s=line); s.wait(.35); s.op('mark',v=ink); s.wait(.75)
     s.wait(.6)
 
 def walk_writing_tools(s):
-    s.op('tool',s='Echoes'); s.op('tool',s='Rhythm'); s.op('savemd')
+    s.op('tool',s='Echoes'); s.op('tool',s='Rhythm')
     s.cap('Echoes finds the words you repeat.'); s.overlay('sheet-Echoes',4); s.wait(4)
     s.cap('Rhythm counts the words in each sentence.'); s.overlay('sheet-Rhythm',4.4); s.wait(4.4)
-    s.cap('Pages are plain Markdown files.',2.5); s.cap('They stay on your Mac.',t=s.t+2.5)
-    s.overlay('file',5); s.wait(5)
 
 demo('demo',1920,1080,1000,484,4.5,2.18,1.72,130,100+120*1.72)
 demo('demo-square',1080,1080,600,520,2.7,1.81,1.6,52,60+22*1.6)

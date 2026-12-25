@@ -7,52 +7,54 @@
   </a>
 </p>
 
-<p align="center">A sensory writing app for Mac. Spill your brains out.</p>
+<p align="center">A neurodivergent-friendly sensory writing app for Mac.</p>
 
 <p align="center">
   <a href="https://github.com/varnaa/spillbook/releases/latest/download/Spillbook-1.0.dmg"><strong>Download for Mac</strong></a> |
-  <a href="https://houseofvarnaa.com/spillbook/">Try it in your browser</a> |
-  <a href="https://houseofvarnaa.com/spillbook/welcome.html">Read the docs</a>
+  <a href="https://houseofvarnaa.com/spillbook/">Website</a> |
+  <a href="https://houseofvarnaa.com/spillbook/welcome.html">Read the help</a>
 </p>
 
-https://github.com/user-attachments/assets/23a0ccce-7bc4-4ecf-b21a-fa91dc7b7060
+https://github.com/user-attachments/assets/f70cb903-9f94-4571-8a9c-d05212ef3c4c
 
-Dump your thoughts, messy and fast, while the sounds, colours and paper keep you in it. Made for writers with ADHD, AuDHD or autism, and for anyone whose thoughts won't wait.
+No pressure, no performance. Just dump your thoughts and move on. It has sounds, colours, and paper to make writing feel good.
 
-## Install
+## What it does
 
-Spillbook 1.0 needs macOS 11 or later. It runs on Apple silicon and Intel Macs.
+- There is nothing to measure. Just spill your thoughts and close it.
+- The screen clears while you write. Pages save as you type.
+- The `/` menu holds 49 things: quotes, rules, highlighters, fonts, ornaments, paper textures, big first letters, and five tools for when you are stuck.
+- Eight themes. Fifteen keyboards that soften when you type fast.
+- Five tools for when you are stuck: prompts, repeated words, sentence lengths, date and time, reading aloud.
 
-1. Open the download and drag Spillbook into Applications.
-2. Open Spillbook. macOS blocks it, because it isn't signed with an Apple developer account. Click **Done**.
-3. Open **System Settings**, then **Privacy & Security**, and scroll down to Security.
-4. Next to the message about Spillbook, click **Open Anyway**. You do this once.
+![The open menu beside six results.](media/screens/slash-menu.png)
 
-## What it feels like
+## Installing
 
-- **Nothing in the way.** The controls fade while you write, and the line you're on stays near the middle.
-- **Sound.** Every key answers you. Type slowly and it rings. Let it pour and it goes soft. There are fifteen keyboards to pick from.
-- **Colour and paper.** Eight themes, from green terminal to rose letter paper, with highlighters, ornaments and page textures.
-- **A way back in when you're stuck.** Prompts, repeated words, sentence rhythm, time stamps and Read Aloud.
-- **It keeps everything.** Pages save as you type, as plain Markdown files on your Mac.
+You need macOS 11 or later, on Apple silicon or Intel.
 
-## Build it from source
+1. Open the file. Drag Spillbook into Applications.
+2. Open Spillbook. macOS blocks it. Click **Done**.
+3. Open **System Settings**, then **Privacy & Security**. Scroll down to Security.
+4. Find the Spillbook message. Click **Open Anyway**. Confirm with your password or Touch ID.
 
-You need the Xcode command line tools (`xcode-select --install`).
+macOS blocks Spillbook because it is not signed with an Apple developer account. You allow it once, then it opens normally.
+
+## Building from source
+
+Run `xcode-select --install` to get the Xcode command line tools.
 
 ```sh
-scripts/build.sh   # makes build/Spillbook.app
-scripts/test.sh    # runs the tests
+scripts/build.sh
+scripts/test.sh
 ```
 
 ## Privacy
 
-Your pages stay on your Mac. The app has no account, no analytics and no network requests.
+There is no account.
 
 ## Credits and licence
 
-[Writing Examples](https://writingexamples.com/) was one of the inspirations for Spillbook. Thank you to my friend Aachman for introducing me to it.
+Writing Examples was part of the inspiration for Spillbook. My friend Aachman introduced me to [Writing Examples](https://writingexamples.com/) and I’m grateful. He is building [Dreamy](https://dreamywriting.com/), so check it out if you want a proper writing tool.
 
-Aachman is building his own writing app, [Dreamy](https://dreamywriting.com/). If you are looking for a proper writing tool, check it out.
-
-The sounds are by Thomas Lai, Hog Bay Software and others, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Spillbook is free under GPL-3.0.
+Sounds are by Thomas Lai, Hog Bay Software and others, all listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Spillbook is free under GPL-3.0.

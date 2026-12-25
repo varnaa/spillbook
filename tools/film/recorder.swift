@@ -17,6 +17,40 @@ func logSound(_ e:NSEvent,_ folder:String,_ p:AVAudioPlayer,_ key:String,_ phase
 }
 func captureAlert(_ alert:NSAlert,_ done:@escaping (NSApplication.ModalResponse)->Void) { sheetHandler?(alert) }
 
+var openMenu: NSMenu?
+/// The slash menu is kept instead of shown, so its own items can be listed, drawn and chosen.
+func captureMenu(_ menu:NSMenu,_ rect:NSRect) { openMenu = menu }
+/// Draws a menu from its real items: titles, fonts, colour chips, ticks and submenu arrows.
+final class MenuDrawing: NSView {
+    let items:[NSMenuItem], open:String
+    static let row = 24.0
+    init(_ menu:NSMenu,_ open:String) {
+        items = menu.items; self.open = open
+        let wide = menu.items.map { Double(MenuDrawing.label($0,.black).size().width) + Double($0.image?.size.width ?? 0) }.max()!
+        super.init(frame:NSRect(x:0,y:0,width:ceil(wide)+66,height:Double(menu.items.count)*Self.row+12))
+    }
+    required init?(coder:NSCoder) { nil }
+    override var isFlipped: Bool { true }
+    static func label(_ i:NSMenuItem,_ ink:NSColor) -> NSAttributedString {
+        let t = NSMutableAttributedString(attributedString:i.attributedTitle ?? NSAttributedString(string:i.title,attributes:[.font:NSFont.menuFont(ofSize:14)]))
+        t.addAttribute(.foregroundColor,value:ink,range:NSRange(location:0,length:t.length)); return t
+    }
+    override func draw(_ r:NSRect) {
+        NSColor.white.setFill(); bounds.fill()
+        for (n,i) in items.enumerated() {
+            let y = 6+Double(n)*Self.row, on = i.title == open, ink:NSColor = on ? .white : color(0x1B1D22)
+            if on { color(0x2F6FEB).setFill(); NSBezierPath(roundedRect:NSRect(x:6,y:y,width:bounds.width-12,height:Self.row),xRadius:5,yRadius:5).fill() }
+            func put(_ t:NSAttributedString,_ x:Double) { t.draw(at:NSPoint(x:x,y:y+(Self.row-t.size().height)/2)) }
+            let mark: [NSAttributedString.Key:Any] = [.font:NSFont.systemFont(ofSize:13,weight:.semibold),.foregroundColor:ink]
+            if i.state == .on { put(NSAttributedString(string:"✓",attributes:mark),12) }
+            var x = 28.0
+            if let g = i.image { g.draw(in:NSRect(x:x,y:y+5,width:g.size.width,height:g.size.height)); x += g.size.width+7 }
+            put(Self.label(i,ink),x)
+            if i.submenu != nil { put(NSAttributedString(string:"›",attributes:[.font:NSFont.systemFont(ofSize:17),.foregroundColor:ink]),bounds.width-22) }
+        }
+    }
+}
+
 app.setActivationPolicy(.prohibited)
 UserDefaults.standard.register(defaults:["ApplePersistenceIgnoreState":true])
 let args = CommandLine.arguments
@@ -108,6 +142,16 @@ for op in ops { autoreleasepool {
     case "initial": ws.toggleInitial()
     case "header": ws.setHeaderVisible(op["on"] as! Bool)
     case "scrolltop": ws.scroll.contentView.scroll(to:NSPoint(x:0,y:op["v"] as? Double ?? 0))
+    case "menu", "pick", "drawmenu": // The real shortcut opens the menu. "in" names a submenu.
+        _ = ws.editor.performKeyEquivalent(with:event("/",.keyDown,.command))
+        let from = (op["in"] as? String).map { name in openMenu!.items.first { $0.title == name }!.submenu! } ?? openMenu!
+        if op["op"] as! String == "menu" {
+            let list = from.items.map { i in ["title":i.title,"choices":i.submenu?.items.map { $0.title } ?? []] as [String:Any] }
+            try! JSONSerialization.data(withJSONObject:list,options:[.prettyPrinted,.sortedKeys]).write(to:out.appendingPathComponent("menu.json")); return
+        }
+        if op["op"] as! String == "drawmenu" { render(MenuDrawing(from,op["open"] as? String ?? ""),s); return }
+        let i = from.items.first { $0.title == s }!
+        _ = app.sendAction(i.action!,to:i.target,from:i)
     case "tool": let m = NSMenuItem(title:s,action:nil,keyEquivalent:""); ws.writingTool(m); return
     case "snap": snap(s); return
     case "savemd": try! ws.editor.string.write(to:out.appendingPathComponent("page.md"),atomically:true,encoding:.utf8); return

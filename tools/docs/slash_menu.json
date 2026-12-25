@@ -1,0 +1,136 @@
+[
+  {
+    "choices" : [
+
+    ],
+    "title" : "Typewriter Pull Quote"
+  },
+  {
+    "choices" : [
+
+    ],
+    "title" : "Vintage Rule"
+  },
+  {
+    "choices" : [
+
+    ],
+    "title" : "Ornamental Rule"
+  },
+  {
+    "choices" : [
+
+    ],
+    "title" : "Floral Rule"
+  },
+  {
+    "choices" : [
+
+    ],
+    "title" : "Double Rule"
+  },
+  {
+    "choices" : [
+
+    ],
+    "title" : "Literal Slash"
+  },
+  {
+    "choices" : [
+
+    ],
+    "title" : "Add Vintage Initial"
+  },
+  {
+    "choices" : [
+      "Lagoon",
+      "Rose",
+      "Honey",
+      "Sage",
+      "Lavender",
+      "Remove Highlight"
+    ],
+    "title" : "Highlighter"
+  },
+  {
+    "choices" : [
+      "Natural",
+      "Original"
+    ],
+    "title" : "Typing Feel"
+  },
+  {
+    "choices" : [
+      "Scene Roulette",
+      "Echoes",
+      "Rhythm",
+      "Time Capsule",
+      "Read Aloud \/ Stop"
+    ],
+    "title" : "Writing Room"
+  },
+  {
+    "choices" : [
+      "None",
+      "Fleuron    ── ❦ ──",
+      "Diamond    ── ◇ ──",
+      "Floral    ❧ ─ ❧",
+      "Stars    · ✦ ·"
+    ],
+    "title" : "Title Divider"
+  },
+  {
+    "choices" : [
+      "Theme Default",
+      "American Typewriter",
+      "Georgia",
+      "Baskerville",
+      "Courier",
+      "Menlo",
+      "Palatino",
+      "Helvetica Neue"
+    ],
+    "title" : "Font"
+  },
+  {
+    "choices" : [
+      "None",
+      "Parchment",
+      "Aged Ivory",
+      "Linen",
+      "Faded Stationery"
+    ],
+    "title" : "Paper Texture"
+  },
+  {
+    "choices" : [
+      "Standard",
+      "Gold",
+      "Ruby"
+    ],
+    "title" : "Illuminated Initial"
+  },
+  {
+    "choices" : [
+      "Off",
+      "Centered"
+    ],
+    "title" : "Poetry"
+  },
+  {
+    "choices" : [
+      "Off",
+      "Cursive Paragraph"
+    ],
+    "title" : "Signature"
+  },
+  {
+    "choices" : [
+      "None",
+      "Botanical",
+      "Celestial",
+      "Victorian"
+    ],
+    "title" : "Chapter Ornament"
+  }
+]

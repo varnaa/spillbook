@@ -1,0 +1,5 @@
+"""The lines typed in the films and pictures."""
+WAY = "I'll find my way one day."
+PLACE = "I'll find my place someday,"
+STORY = "to tell my story when it's said and done, at the end of it."
+CHOOSE = "This is the way I choose my life to be."

@@ -5,6 +5,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(sys.argv[1])
 CHANGES = {
+    "Editor.swift": [
+        ("menu.popUp(positioning: nil, at: NSPoint(x: rect.minX, y: rect.minY), in: nil)", "captureMenu(menu, rect)")
+    ],
     "Workspace.swift": [("let window = NSWindow(", "let window = QuietWindow(")],
     "Lifecycle.swift": [
         ("        window.center()\n        window.makeKeyAndOrderFront(nil)\n", ""),

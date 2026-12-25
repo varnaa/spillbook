@@ -23,9 +23,11 @@ Spillbook ships key and mouse sounds made by other people. Each pack folder in `
 
 Typewriter is not a typewriter. It is an IBM Model M keyboard; Spillbook keeps the name people know.
 
-## Font
+## Fonts
 
 Courier Prime, by The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime), is used in the logo, website and films. It is under the SIL Open Font License 1.1. The licence text is in `brand/OFL.txt` and `docs/assets/OFL.txt`.
+
+Google Sans, by The Google Sans Project Authors (https://github.com/googlefonts/googlesans), is used on the website under the same licence.
 
 ## MIT licence (kbsim packs, by Thomas Lai)
 
