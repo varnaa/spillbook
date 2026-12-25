@@ -97,6 +97,7 @@ def head(file, title, description):
 <meta property="og:image:alt" content="Spillbook. Spill your brains out.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/film.css">
 </head>
 '''
 
@@ -154,6 +155,7 @@ def page(file, title, lede, caps, body, description):
 {body}</div>
 <nav class="turn" aria-label="Previous and next page">{turn}</nav></main></div>
 {FOOT}<script src="assets/site.js"></script>
+<script src="assets/film.js"></script>
 </body></html>
 ''')
 
@@ -164,8 +166,8 @@ def open_steps():
 
 def film(name, title, text, cls, anchor):
     return f'''<section class="{cls} film" id="{anchor}"><div class="say"><h2>{title}</h2><p>{text}</p>
-<p class="act"><button class="btn loud" type="button">Play with sound</button><button class="btn plain hold" type="button" aria-label="Pause the film">Pause</button></p></div>
-<div><video controls playsinline preload="metadata" width="1920" height="1080" poster="assets/{name}.jpg" aria-label="{title}"><source src="assets/{name}.mp4" type="video/mp4"></video></div></section>
+</div>
+<div class="player"><video controls playsinline preload="metadata" width="1920" height="1080" poster="assets/{name}.jpg" aria-label="{title}"><source src="assets/{name}.mp4" type="video/mp4"></video><button type="button" hidden>Play</button></div></section>
 '''
 
 

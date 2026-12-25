@@ -1,4 +1,4 @@
-// Spillbook help pages. Sound, the films and the small working models. No dependencies.
+// Spillbook help pages. Sound and the small working models. No dependencies.
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   document.documentElement.classList.add('js');
@@ -111,37 +111,4 @@
   // ---- Page furniture ----
   const menu = $('.menu'); if (menu) menu.addEventListener('click', () => menu.setAttribute('aria-expanded', $('.side').classList.toggle('open')));
   const print = $('#print'); if (print) print.addEventListener('click', () => window.print());
-  // A film plays by itself without sound while it is in view. Sound needs a click.
-  $$('.film').forEach(f => {
-    const v = $('video', f), loud = $('.loud', f), hold = $('.hold', f);
-    let sounding = false, held = calm.matches, near = false;
-    // A film that fails to load keeps its poster and gets the ordinary controls.
-    $('source', v).addEventListener('error', () => { v.controls = true; });
-    // If the browser refuses to start it, the ordinary controls are the way in.
-    const start = () => v.play().catch(e => { if (e.name === 'NotAllowedError') v.controls = true; });
-    const label = () => {
-      loud.textContent = sounding ? 'Start again' : 'Play with sound';
-      hold.hidden = sounding || calm.matches; hold.textContent = held ? 'Play' : 'Pause';
-      hold.setAttribute('aria-label', held ? 'Play the film without sound' : 'Pause the film');
-    };
-    const silent = () => {
-      sounding = false; v.muted = !calm.matches; v.loop = !calm.matches; v.controls = calm.matches; label();
-      if (near && !held) start();
-    };
-    const toggle = () => { held = !held; label(); if (held) v.pause(); else start(); };
-    silent();
-    loud.addEventListener('click', () => {
-      sound.hush(); document.dispatchEvent(new Event('spill:hush'));
-      sounding = true; v.loop = false; v.controls = true; v.muted = false; v.currentTime = 0; label(); start();
-    });
-    hold.addEventListener('click', toggle);
-    v.addEventListener('click', e => { if (!sounding && !v.controls) { e.preventDefault(); toggle(); } });
-    v.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); if (!calm.matches) v.currentTime = 0; silent(); });
-    document.addEventListener('spill:sound', () => { if (sounding) v.pause(); });
-    new IntersectionObserver(es => {
-      const e = es[es.length - 1]; near = e.intersectionRatio >= 0.5;
-      if (document.fullscreenElement) return;
-      if (sounding || calm.matches) { if (!e.isIntersecting) v.pause(); } else if (!near) v.pause(); else if (!held) start();
-    }, { threshold: [0, 0.25, 0.5, 0.75] }).observe(v);
-  });
 })();
