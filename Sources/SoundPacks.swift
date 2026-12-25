@@ -1,8 +1,8 @@
 import Foundation
 
-// The four original sounds keep their places; packs added later follow in name order.
+// The first sound is the default. Packs added later follow the original four in name order.
 let packs: [String] = {
-    let original = ["Typewriter", "Terminal", "Office Keyboard", "Laptop Keys"]
+    let original = ["Office Keyboard", "Typewriter", "Terminal", "Laptop Keys"]
     let root = Bundle.main.resourceURL!.appendingPathComponent("Sounds")
     let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
     let added =

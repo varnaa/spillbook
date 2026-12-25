@@ -6,7 +6,7 @@ final class KeySounds {
     private var dynamics = TypingDynamics()
     private var lastSample: ObjectIdentifier?
     private var ringing: [AVAudioPlayer] = []
-    var pack = "Typewriter"
+    var pack = "Office Keyboard"
     var volume: Float = 0.5
     // Set by the tests, so a run plays every recording without being heard.
     var isMuted = false

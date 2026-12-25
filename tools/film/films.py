@@ -49,34 +49,34 @@ def demo(name,W,H,w,h,big,full,rev,left,rl):
 
 def demo_opening(s,w,h,big,left):
     s.op('scale',v=4.0 if w>800 else 3.2); s.op('win',w=float(w),h=float(h)); s.op('size',v=34)
-    s.op('theme',s='Green Terminal'); s.op('pack',s='Typewriter')
+    s.op('theme',s='Green Terminal'); s.op('pack',s='Office Keyboard')
     s.op('new',s=' '); s.op('focus',s='body'); s.op('header',on=False); s.op('auto',on=True)
     s.t=.6; s.marks['open']=s.t
     s.view(S=big,sx=left)
-    s.key('I',.62); s.key(' ',.42)
-    for c,g in zip('went ',(.4,.32,.29,.33,.38)): s.key(c,g)
+    s.key('I',.62); s.key("'",.42)
+    for c,g in zip('ll find ',(.4,.34,.4,.32,.29,.3,.33,.38)): s.key(c,g)
 
 def demo_speeding_up(s,big,full,left,fl):
-    s.cap('Every key makes a sound.',3.6)
-    s.type('downst',.19); s.view(S=big,sx=left)
-    s.type('ari',.17); s.wait(.24); s.key('\b',.19); s.key('\b',.17); s.wait(.07)
-    s.type('irs for a glass',.15); s.view(S=full,sx=fl); s.type(' of water',.15); s.wait(.5)
-    s.cap('Your thoughts speed up. The sound softens.',3.75)
-    s.type(' and came back with a plan to move to Lisbon',.066,False); s.view(S=full,sx=fl); s.key('.',.3)
+    s.cap('Spill your brains out.',3.6)
+    s.type('my w',.19); s.view(S=big,sx=left)
+    s.type('ya',.17); s.wait(.24); s.key('\b',.19); s.key('\b',.17); s.wait(.07)
+    s.type('ay',.15); s.view(S=full,sx=fl); s.type(' one day.',.15); s.wait(.5)
+    s.cap('Go faster. It goes softer.',3.75)
+    s.type(" I'll find my place someday, to tell my story",.066,False); s.view(S=full,sx=fl); s.key('.',.3)
 
 def demo_every_keyboard(s,full,rev,fl,rl):
     """The same sentence again, each phrase on another keyboard and theme."""
-    parts=[('I went ','Terminal','Green Terminal'),('downstairs ','Cherry MX Blue','Amber Terminal'),
-           ('for a glass ','Topre','Blue Carbon'),('of water ','Alpaca','Midnight Press'),
-           ('and came back ','Kailh Box Navy','Moonlight'),('with a plan ','Laptop Keys','Rose Letter'),
-           ('to move ','NovelKeys Cream','Vintage Ribbon'),('to Lisbon.','Typewriter','Ivory Paper')]
+    parts=[("I'll find ",'Terminal','Green Terminal'),('my way ','Cherry MX Blue','Amber Terminal'),
+           ('one day. ','Topre','Blue Carbon'),("I'll find ",'Alpaca','Midnight Press'),
+           ('my place ','Kailh Box Navy','Moonlight'),('someday, ','Laptop Keys','Rose Letter'),
+           ('to tell ','NovelKeys Cream','Vintage Ribbon'),('my story.','Office Keyboard','Ivory Paper')]
     s.marks['cut']=s.t; s.op('new',s=' '); s.op('focus',s='body'); s.op('header',on=False)
     s.cam.append(dict(t=s.t,S=full,sx=fl,cut=True))
     for text,pack,theme in parts:
         s.op('theme',s=theme); s.op('pack',s=pack); s.cap(theme,None,accent=pack)
         s.key(text[0],.2); s.type(text[1:],.094,False); s.wait(.05)
     s.wait(.35); s.view(S=full,sx=fl); s.wait(.8); s.view(S=rev,sx=rl)
-    s.caps[-1]['b']=s.t-.45; s.cap('One sentence. Eight keyboards.',1.7,t=s.t-.4); s.wait(1.3)
+    s.caps[-1]['b']=s.t-.45; s.cap('Same thought. Eight moods.',1.7,t=s.t-.4); s.wait(1.3)
 
 # The walkthrough.
 
@@ -97,12 +97,12 @@ def walk():
 
 def walk_first_page(s):
     s.op('scale',v=3.); s.op('win',w=1000.,h=484.); s.op('size',v=34)
-    s.op('theme',s='Moonlight'); s.op('pack',s='Typewriter')
+    s.op('theme',s='Moonlight'); s.op('pack',s='Office Keyboard')
     s.op('new',s=''); s.op('focus',s='title'); s.op('header',on=False); s.op('auto',on=True); s.op('header',on=False)
     s.view(**FAR); s.t=.35; s.cap('Start a page. Give it a name.'); s.wait(1.2)
     s.type('The long way home',.15); s.wait(.5); s.key('\n',.8)
-    s.cap('Slow keys ring out.'); s.type('The bus was late, so I walked,',.21); s.wait(.35)
-    s.cap('Type faster and the sound gets softer.')
+    s.cap('Take it slow.'); s.type('The bus was late, so I walked,',.21); s.wait(.35)
+    s.cap('Or let it pour. It gets softer.')
     s.type(' and by the bakery the whole story had spilled out.',.07,False); s.wait(1.4)
 
 def walk_keyboards(s):
@@ -122,7 +122,7 @@ def walk_themes(s):
         s.op('theme',s=theme); s.tap(str(number),.09); s.cap('',accent=theme); s.wait(1.12)
 
 def walk_chapter(s):
-    s.op('pack',s='Typewriter'); s.op('new',s='Chapter One'); s.op('focus',s='body'); s.op('header',on=False)
+    s.op('pack',s='Office Keyboard'); s.op('new',s='Chapter One'); s.op('focus',s='body'); s.op('header',on=False)
     s.cap('Open a chapter.'); s.wait(.5); s.type('The house on the pier had been empty for years.',.105); s.wait(.5)
     s.op('caret',s='The house'); s.view(**FAR); s.wait(.7); s.view(**NEAR)
     s.cap('Press / to add an ornament.'); s.wait(.5); s.tap('/',.09); s.wait(.7)

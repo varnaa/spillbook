@@ -15,9 +15,9 @@
   <a href="https://houseofvarnaa.com/spillbook/welcome.html">Read the docs</a>
 </p>
 
-https://github.com/user-attachments/assets/b4d9ff18-c8ff-4f46-aa23-38bef67ce065
+https://github.com/user-attachments/assets/23a0ccce-7bc4-4ecf-b21a-fa91dc7b7060
 
-For writers with ADHD, AuDHD or autism, and anyone who thinks faster than a blank page allows.
+Dump your thoughts, messy and fast, while the sounds, colours and paper keep you in it. Made for writers with ADHD, AuDHD or autism, and for anyone whose thoughts won't wait.
 
 ## Install
 
@@ -28,14 +28,13 @@ Spillbook 1.0 needs macOS 11 or later. It runs on Apple silicon and Intel Macs.
 3. Open **System Settings**, then **Privacy & Security**, and scroll down to Security.
 4. Next to the message about Spillbook, click **Open Anyway**. You do this once.
 
-## What's in it
+## What it feels like
 
-- **Fifteen keyboards.** Backspace has its own sound.
-- **Eight themes**, from green terminal to rose letter paper.
-- **Controls that fade** while you write. The line you're on stays near the middle.
-- **A slash menu** for quotes, rules, highlighters, fonts, paper and ornaments.
-- **A Writing Room** with prompts, repeated words, sentence rhythm, time stamps and Read Aloud.
-- **Pages that save as you type**, as plain Markdown files.
+- **Nothing in the way.** The controls fade while you write, and the line you're on stays near the middle.
+- **Sound.** Every key answers you. Type slowly and it rings. Let it pour and it goes soft. There are fifteen keyboards to pick from.
+- **Colour and paper.** Eight themes, from green terminal to rose letter paper, with highlighters, ornaments and page textures.
+- **A way back in when you're stuck.** Prompts, repeated words, sentence rhythm, time stamps and Read Aloud.
+- **It keeps everything.** Pages save as you type, as plain Markdown files on your Mac.
 
 ## Build it from source
 

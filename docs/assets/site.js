@@ -48,9 +48,9 @@ const TYPES_ITSELF = [
       if (down) {
         const gap = now - previous; previous = now;
         const target = Math.min(1, Math.max(0, (0.26 - gap) / 0.19));
-        speed = gap > 0.45 ? 0 : 0.42 * speed + 0.58 * target;
+        speed = target === 0 ? speed * Math.exp(0.26 - gap) : speed + (target - speed) * (target > speed ? 0.28 : 0.15);
       }
-      const level = 1 - 0.66 * speed;
+      const level = 1 - 0.75 * speed;
       if (muted || !volume) return level;
       const gain = (down ? 0.83 : 0.32) * level * (0.9 + Math.random() * 0.1);
       load(name).then(pack => {

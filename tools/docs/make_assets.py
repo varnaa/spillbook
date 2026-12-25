@@ -16,7 +16,7 @@ def slug(name):
 
 def mp3(path):
     out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "44100",
-                          "-b:a", "80k", "-f", "mp3", "-"], capture_output=True, check=True).stdout
+                          "-b:a", "96k", "-f", "mp3", "-"], capture_output=True, check=True).stdout
     return base64.b64encode(out).decode()
 
 

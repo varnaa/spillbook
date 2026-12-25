@@ -2,7 +2,9 @@
 
 **Idea:** a notebook tipped over, with keys spilling out. The two l's in the name topple into "book".
 
-**Line:** Spill it before it's gone.
+**Line:** Spill your brains out.
+
+**What it is:** A sensory writing app for Mac. Never pitch it as a keyboard sound app. The sounds, colours and paper are there to keep you writing.
 
 | Colour | Hex | Use |
 | --- | --- | --- |

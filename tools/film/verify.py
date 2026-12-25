@@ -21,7 +21,8 @@ for n in ('demo','demo-square','walkthrough'):
     rms=lambda A,B:20*np.log10(np.sqrt((y[int(A*SR):int(B*SR)]**2).mean()))
     v=lambda A,B:np.mean([s['volume'] for s in ev if A<=s['t']<B])
     if n=='demo':
+        cut=json.load(open(n+'.film.json'))['marks']['cut']; fast=(cut-3.5,cut-1)
         heard=lambda A,B:20*np.log10(np.median([a[int(s['t']*SR)-240:int(s['t']*SR)+1500].max() for s in ev if A<=s['t']<B]))
-        chosen=20*np.log10(v(10.5,13)/v(.5,3)); drop=heard(10.5,13)-heard(.5,3)
+        chosen=20*np.log10(v(*fast)/v(.5,3)); drop=heard(*fast)-heard(.5,3)
         print(' fast typing against slow, dB: app',round(chosen,1),'film',round(drop,1))
         assert abs(drop-chosen)<2.5,'the film does not soften the way the app does'

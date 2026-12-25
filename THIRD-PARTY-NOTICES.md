@@ -1,6 +1,6 @@
 # Third-party notices
 
-Spillbook ships key and mouse sounds made by other people. Each pack folder in `Sounds/` carries its own `LICENSE`. Every pack is a real recording except Terminal, a keyclick generated from the DEC VT220 manual. The kbsim recordings were converted from mp3 to 16-bit WAV with no filter or EQ; one gain per pack was applied so the loudest peak is -3 dBFS.
+Spillbook ships key and mouse sounds made by other people. Each pack folder in `Sounds/` carries its own `LICENSE`. Every pack is a real recording except Terminal, a keyclick generated from the DEC VT220 manual. The kbsim recordings were converted from mp3 to 16-bit WAV with no filter or EQ; one gain per pack was applied so the loudest peak is -3 dBFS. A short fade to silence was added at the end of the recordings in every pack.
 
 | Pack | What it is | Author | Source | Licence |
 | --- | --- | --- | --- | --- |

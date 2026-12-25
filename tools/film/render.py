@@ -54,7 +54,7 @@ def endcard(p2):
     lg=Image.open('logo.png').convert('RGBA'); lg=lg.resize((lw,int(lg.height*lw/lg.width)),Image.LANCZOS)
     y=int(H/2-lg.height/2-60); cv.paste(lg,((W-lw)//2,y),lg)
     if p2>0:
-        c=tuple(int(n+(255-n)*p2) for n in NIGHT); ImageDraw.Draw(cv).text((W/2,y+lg.height+90),"Spill it before it's gone.",font=font(64 if not sq else 50),fill=c,anchor='mm')
+        c=tuple(int(n+(255-n)*p2) for n in NIGHT); ImageDraw.Draw(cv).text((W/2,y+lg.height+90),"Spill your brains out.",font=font(64 if not sq else 50),fill=c,anchor='mm')
     return cv
 def key(fr):
     t=fr/FPS+1e-4
@@ -157,5 +157,5 @@ def write_captions():
             tx=c['text']
             if c['accent']: tx=f"{c['accent']}, {c['text']}" if c['text'] else c['accent']
             v.write(f"{timestamp(c['a'])} --> {timestamp(c['b'])}\n{tx}\n\n")
-        v.write(f"{timestamp(F['marks']['logo'])} --> {timestamp(F['dur'])}\nSpillbook. Spill it before it's gone.\n")
+        v.write(f"{timestamp(F['marks']['logo'])} --> {timestamp(F['dur'])}\nSpillbook. Spill your brains out.\n")
 if __name__=='__main__': render()

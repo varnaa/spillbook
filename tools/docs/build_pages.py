@@ -20,9 +20,9 @@ THEMES = [
     ("Midnight Press", "#211B18", "#F5DDB7", "'American Typewriter','Courier New',serif", "American Typewriter", "Warm light ink on dark brown."),
 ]
 PACKS = [
-    ("Typewriter", "The default. An IBM Model M keyboard, under the name people know."),
+    ("Office Keyboard", "The default. Alps SKCM Blue switches."),
+    ("Typewriter", "An IBM Model M keyboard, under the name people know."),
     ("Terminal", "A keyclick generated from the VT220 terminal manual. The only one that isn't a recording."),
-    ("Office Keyboard", "Alps SKCM Blue switches."),
     ("Laptop Keys", "Drop Holy Panda switches."),
     ("Alpaca", ""),
     ("Cherry KC 1000", "A whole office keyboard, recorded with a studio microphone. It has the most recordings of any here."),
@@ -97,7 +97,7 @@ def head(file, title, description):
 <meta property="og:image" content="{SITE}assets/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Spillbook. Spill it before it's gone.">
+<meta property="og:image:alt" content="Spillbook. Spill your brains out.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -204,7 +204,7 @@ def front():
 <textarea id="paper" aria-label="Live page. Type to hear the keyboard." placeholder="Click here and type something. Then type it faster." spellcheck="false" autocomplete="off" autocapitalize="sentences"></textarea></div>
 <div class="under"><p>The app's own sounds and themes. What you type stays in this tab and is gone when you close it.</p><div class="meter"><span>Key volume</span><i><b id="meter"></b></i><span id="level">100%</span></div></div>
 <div class="floor"></div></section>
-{film("demo", "Turn your sound on.", "Slow keys ring out. Fast ones go soft. Then one sentence, on eight keyboards.", "band dark", "film")}
+{film("demo", "Turn your sound on.", "Type slowly and every key rings. Let it pour and it goes soft. Then the same thought, in eight moods.", "band dark", "film")}
 <div class="band">
 <section class="shot"><div><h2>The page takes over.</h2><p>No sidebar and no word count. The controls fade while you write. Your page saves after every change.</p></div><img src="assets/img/hero-long.webp" width="1800" height="1153" alt="A long page called The Night Market in the Moonlight theme, pale blue text on navy with nothing else on screen"></section>
 <section class="shot"><div><h2>Dress it up when you feel like it.</h2><p>Gold initials, chapter ornaments, paper textures. Each page keeps its own.</p></div><img src="assets/img/hero-midnight.webp" width="1800" height="1113" loading="lazy" alt="A page called Chapter One in the Midnight Press theme, with a large gold first letter and a Victorian ornament under the title"></section>
@@ -233,7 +233,7 @@ def docs():
              'Type <kbd>/</kbd> at the start of a line to open the <a href="slash-menu.html">slash menu</a>.']))
          + film("walkthrough", "Watch the tour", "The whole app in 79 seconds.", "sec", "watch-the-tour")
          + sec("What you get", shot("hero-terminal", "A page called A glass of water in the Green Terminal theme", "The Green Terminal theme, which you see the first time you open the app.")
-               + '''<ul style="margin-top:1.4rem"><li><strong>Fifteen keyboards</strong> that get quieter as you type faster. Backspace has its own sound.</li>
+               + '''<ul style="margin-top:1.4rem"><li><strong>Fifteen keyboards</strong> that ring when you go slowly and soften when you let it pour. Backspace has its own sound.</li>
 <li><strong>Eight themes</strong>, from green terminal to rose letter paper.</li>
 <li><strong>One page, one title.</strong> Pages save as you type.</li>
 <li><strong>Controls that fade</strong> while you write and return when you move the pointer to the top.</li>
