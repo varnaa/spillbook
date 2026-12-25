@@ -34,8 +34,13 @@ footer{background:var(--deep);padding:44px 0 60px;font-size:16px}footer p{max-wi
 <footer><div class="w"><p>Writing Examples was part of the inspiration for Spillbook. My friend Aachman introduced me to <a href="https://writingexamples.com/">Writing Examples</a> and I’m grateful. He is building <a href="https://dreamywriting.com/">Dreamy</a>, so check it out if you want a proper writing tool.</p><p style="margin-top:16px"><a href="privacy-and-files.html">Privacy and files</a></p></div></footer>
 <script>
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,v=document.querySelector('video'),b=document.querySelector('.film button');
-b.onclick=()=>{if(v.muted){v.muted=false;v.currentTime=0;v.play();b.textContent='Sound off'}else{v.muted=true;b.textContent='Play with sound'}};
-new IntersectionObserver(e=>{if(!e[0].isIntersecting)v.pause();else if(!calm||!v.muted)v.play().catch(()=>{})},{threshold:.25}).observe(v);
+const loud=on=>{v.muted=!on;b.textContent=on?'Sound off':'Play with sound'};
+let chosen=false,seen=false;
+// Sound is on by default. A browser that blocks it plays silently until the first click or key press.
+const start=()=>{if(!chosen&&!calm)loud(true);v.play().catch(()=>{if(!chosen){loud(false);v.play().catch(()=>{})}})};
+b.onclick=e=>{e.stopPropagation();const on=v.muted;chosen=true;loud(on);if(on){v.currentTime=0;v.play()}};
+for(const k of['click','keydown'])addEventListener(k,e=>{if(chosen||calm||!seen||!v.muted||e.target.closest?.('a,.film button'))return;chosen=true;loud(true);v.currentTime=0;v.play().catch(()=>loud(false))});
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(!seen)v.pause();else if(!calm||!v.muted)start()},{threshold:.25}).observe(v);
 const t=document.getElementById('t'),i=document.getElementById('ti');
 ['Green Terminal','Amber Terminal','Moonlight','Ivory Paper','Vintage Ribbon','Blue Carbon','Rose Letter','Midnight Press'].forEach(n=>{const x=document.createElement('button');x.type='button';x.textContent=n;x.setAttribute('aria-pressed',n=='Moonlight');x.onclick=()=>{i.src='assets/img/theme-'+n.toLowerCase().replace(' ','-')+'.webp';i.alt=n;[...t.children].forEach(c=>c.setAttribute('aria-pressed',c===x))};t.append(x)});
 // The planets go round the sun; positions are plain ellipses, tilted.

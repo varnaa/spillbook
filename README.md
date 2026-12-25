@@ -17,13 +17,12 @@
 
 https://github.com/user-attachments/assets/f70cb903-9f94-4571-8a9c-d05212ef3c4c
 
-No pressure, no performance. Just dump your thoughts and move on. It has sounds, colours, and paper to make writing feel good.
+Just dump your thoughts and move on. It has sounds, colours, and paper to make writing feel good.
 
 ## What it does
 
 - There is nothing to measure. Just spill your thoughts and close it.
-- The screen clears while you write. Pages save as you type.
-- The `/` menu holds 49 things: quotes, rules, highlighters, fonts, ornaments, paper textures, big first letters, and five tools for when you are stuck.
+- The `/` menu holds 49 things: quotes, rules, highlighters, fonts, ornaments, paper textures and big first letters.
 - Eight themes. Fifteen keyboards that soften when you type fast.
 - Five tools for when you are stuck: prompts, repeated words, sentence lengths, date and time, reading aloud.
 
