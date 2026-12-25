@@ -124,7 +124,7 @@ def docs():
                f'<div style="--ff:var(--read)">{p("themes.how.p", "themes.how.one")}</div></section>\n')
     for i, (n, bg, fg, ff, font, *_) in enumerate(THEMES, 1):
         gallery += (f'<article class="theme" id="{slug(n)}" style="--bg:{bg};--fg:{fg};--ff:{html.escape(ff)}"><div><h2>{n}</h2><p>{T(f"themes.{i}")} {T("themes.font")} {font}.</p><p>{keys(f"⌘ {i}")}</p>'
-                    f'</div><img src="assets/img/theme-{slug(n)}.webp" width="1800" height="1059" loading="lazy" alt="{n}"></article>\n')
+                    f'</div><video data-clip src="assets/clips/theme-{slug(n)}.mp4" poster="assets/clips/theme-{slug(n)}.webp" width="1280" height="722" muted loop playsinline preload="none" aria-label="{n}"></video></article>\n')
     write("themes.html", "themes", ["1", "2", "8"], gallery)
 
     row = [("a", "a", "A"), ("s", "s", "S"), ("d", "d", "D"), (" ", "space", "Space"), ("Enter", "↵", "Return"), ("Backspace", "⌫", "Backspace")]

@@ -141,7 +141,7 @@ figure{margin:1rem 0 0}figcaption{font-size:.97rem;color:var(--quiet);margin-top
 .theme{background:var(--bg);color:var(--fg);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:2rem clamp(1.5rem,4vw,3.5rem);align-items:center;padding:clamp(1.8rem,4vw,3.2rem) clamp(1.1rem,4vw,3.5rem)}
 .theme h2{font:400 clamp(1.9rem,3vw,2.7rem)/1.1 var(--ff);margin-bottom:.8rem}
 .theme p{font:1.08rem/1.65 var(--ff);margin-bottom:1.1rem}
-.theme img{border-radius:10px;border:1px solid color-mix(in srgb,var(--fg) 45%,var(--bg))}
+.theme video{width:100%;border-radius:10px;border:1px solid color-mix(in srgb,var(--fg) 45%,var(--bg))}
 .theme kbd{color:var(--fg);background:var(--bg);border-color:var(--fg);box-shadow:0 .2em 0 var(--fg)}
 .theme a{color:var(--fg);font-family:var(--ff)}.theme :focus-visible{outline-color:var(--fg)}
 

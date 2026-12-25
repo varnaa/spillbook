@@ -36,3 +36,8 @@ done
 for pid in "${pids[@]}"; do wait "$pid"; done
 ffmpeg -v error -y -i "$root/media/demo.mp4" -vf "fps=20,scale=1000:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -loop 0 "$root/media/demo.gif"
 python3 "$tool/verify.py"
+mkdir clips && cd clips
+python3 "$tool/clips.py" script
+mkdir data
+SPILLBOOK_DATA_DIR="$PWD/data" "$app/Contents/MacOS/$APP_NAME" clips.json out "$root/brand/icon-1024.png"
+python3 "$tool/clips.py" finish

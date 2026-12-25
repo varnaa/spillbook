@@ -2,6 +2,13 @@
 // when it does not, the first click or key press on the page starts them.
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The small silent clips play while they are in view.
+  const clips = new IntersectionObserver(all => all.forEach(({ target, isIntersecting }) => {
+    target.near = isIntersecting;
+    if (isIntersecting && !calm) target.play().catch(() => {}); else target.pause();
+  }), { threshold: 0.35 });
+  document.querySelectorAll('[data-clip], [data-show]').forEach(clip => { clip.controls = calm; clips.observe(clip); });
+
   document.querySelectorAll('.player').forEach(player => {
     const film = player.querySelector('video'), button = player.querySelector('button');
     let near = false, begun = false, leftView = false;

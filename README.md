@@ -26,7 +26,19 @@ Just dump your thoughts and move on. It has sounds, colours, and paper to make w
 - Eight themes. Fifteen keyboards that soften when you type fast.
 - Five tools for when you are stuck: prompts, repeated words, sentence lengths, date and time, reading aloud.
 
-![The open menu beside six results.](media/screens/slash-menu.png)
+![The / menu opening and changing a page.](media/slash-menu.gif)
+
+Highlighters, chapter ornaments, big first letters, title dividers, quotes and rules, signature:
+
+![Six things from the / menu, one after another.](media/features.gif)
+
+Seven fonts:
+
+![The seven fonts, one after another.](media/fonts.gif)
+
+Eight themes:
+
+![The eight themes, one after another.](media/themes.gif)
 
 ## Installing
 
