@@ -1,4 +1,12 @@
 // Spillbook website. Sound, the live page and the small working models. No dependencies.
+// The lines the front page types by itself, one for each theme change. Change the words here, nowhere else.
+const TYPES_ITSELF = [
+  "I'll find my way one day.",
+  "I'll find my place someday,",
+  "to tell my story when it's said and done, at the end of it.",
+  'This is the way I choose my life to be.',
+];
+
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   document.documentElement.classList.add('js');
@@ -7,7 +15,7 @@
 
   // ---- Sound: the same rules as the app's Natural typing feel ----
   const sound = (() => {
-    let ctx, muted = false, volume = 0.5, speed = 0, previous = -9, last, ringing = [];
+    let ctx, muted = false, volume = 0.5, speed = 0, previous = -9, last, epoch = 0, ringing = [];
     const packs = {}, slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     // An mp3 can start with a few silent milliseconds. Skip them so a key answers at once.
     const onset = b => {
@@ -36,7 +44,7 @@
     });
     async function play(name, key, down = true, code = 65) {
       wake();
-      const now = performance.now() / 1000;
+      const now = performance.now() / 1000, mine = epoch;
       if (down) {
         const gap = now - previous; previous = now;
         const target = Math.min(1, Math.max(0, (0.26 - gap) / 0.19));
@@ -46,7 +54,7 @@
       if (muted || !volume) return level;
       const gain = (down ? 0.83 : 0.32) * level * (0.9 + Math.random() * 0.1);
       load(name).then(pack => {
-        if (performance.now() / 1000 - now > 0.6) return;
+        if (mine !== epoch || performance.now() / 1000 - now > 0.6) return;
         const files = (pack.events[key] || pack.events.default)[down ? 'down' : 'up'] || [];
         const pool = files.length > 1 ? files.filter(f => f !== last) : files;
         const clip = pack.clips[pool[Math.floor(Math.random() * pool.length)]];
@@ -62,7 +70,8 @@
       }).catch(() => {});
       return level;
     }
-    return { play, set muted(v) { muted = v; }, get muted() { return muted; }, set volume(v) { volume = v; } };
+    const hush = () => { epoch++; ringing.forEach(g => g.gain.setTargetAtTime(0, ctx.currentTime, 0.01)); ringing = []; };
+    return { play, hush, get epoch() { return epoch; }, set muted(v) { muted = v; }, get muted() { return muted; }, set volume(v) { volume = v; } };
   })();
   const kind = k => k === ' ' ? 'space' : k === 'Enter' || k === '\n' ? 'enter' : k === 'Backspace' || k === 'Delete' ? 'backspace' : 'default';
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -137,11 +146,11 @@
   if (paper) {
     const host = $('.desk'), sheet = $('.sheet'), pack = $('#pack'), mute = $('#mute'), meter = $('#meter'), say = $('#level'), demo = $('#demo');
     const pile = spill($('#pile'), host);
-    const caret = () => {
+    const caret = typed => {
       const cs = getComputedStyle(paper), m = document.createElement('div');
       for (const p of ['font', 'padding', 'lineHeight', 'letterSpacing', 'boxSizing']) m.style[p] = cs[p];
       m.style.cssText += ';position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;width:' + paper.clientWidth + 'px';
-      m.textContent = paper.value.slice(0, paper.selectionEnd);
+      m.textContent = typed || paper.value.slice(0, paper.selectionEnd);
       const s = document.createElement('span'); s.textContent = '\u200b'; m.append(s); document.body.append(m);
       const p = paper.getBoundingClientRect(), h = host.getBoundingClientRect();
       const at = { x: p.left - h.left + s.offsetLeft, y: Math.min(p.height - 20, Math.max(0, s.offsetTop - paper.scrollTop)) + p.top - h.top };
@@ -149,11 +158,14 @@
     };
     const strike = async (k, code) => {
       const at = caret(); pile.add(k, at.x, at.y);
-      const level = await sound.play(pack.value, kind(k), true, code);
+      show(await sound.play(pack.value, kind(k), true, code));
+    };
+    const show = level => {
       meter.style.transform = `scaleX(${level})`; say.textContent = Math.round(level * 100) + '%';
-      clearTimeout(strike.t); strike.t = setTimeout(() => { meter.style.transform = ''; say.textContent = '100%'; }, 700);
+      clearTimeout(show.t); show.t = setTimeout(() => { meter.style.transform = ''; say.textContent = '100%'; }, 700);
     };
     let handled = false, playing = 0;
+    document.addEventListener('spill:hush', () => { playing = 0; });
     paper.addEventListener('keydown', e => {
       handled = false;
       if (e.metaKey || e.ctrlKey || e.altKey && e.key.length !== 1) return;
@@ -193,6 +205,34 @@
     pack.addEventListener('change', () => sound.play(pack.value, 'default'));
     mute.addEventListener('click', () => { sound.muted = !sound.muted; mute.setAttribute('aria-pressed', sound.muted); mute.textContent = sound.muted ? 'Sound is off' : 'Sound is on'; });
     const want = +new URLSearchParams(location.search).get('theme'); paint(want >= 1 && want <= 8 ? want - 1 : 0);
+    // Until somebody touches the page it types a few lines by itself, without a sound.
+    // The words live in the placeholder, so the page itself stays empty.
+    (() => {
+      const hint = paper.placeholder, base = want >= 1 && want <= 8 ? want - 1 : 0;
+      let own = '', done = calm.matches, seen = false;
+      const write = t => { own = t; paper.placeholder = t || hint; };
+      const stop = () => { if (done) return; done = true; write(''); $('#theme-name').setAttribute('aria-live', 'polite'); paper.classList.remove('ghost'); };
+      const pause = async ms => { do { const n = Math.min(ms > 0 ? ms : 120, 120); await wait(n); ms -= n; } while (!done && (ms > 0 || !seen || document.hidden)); return done; };
+      new IntersectionObserver(es => { seen = es[es.length - 1].intersectionRatio >= 0.5; }, { threshold: [0, 0.5, 1] }).observe(sheet);
+      ['pointerdown', 'focusin', 'input', 'change', 'click'].forEach(n => host.addEventListener(n, stop, true));
+      document.addEventListener('keydown', stop, true);
+      (async () => {
+        if (await pause(1500) || paper.value || document.activeElement === paper) return stop();
+        paper.classList.add('ghost'); $('#theme-name').setAttribute('aria-live', 'off');
+        for (let n = 0; n < TYPES_ITSELF.length; n++) {
+          if (n) paint((base + [0, 6, 2, 7][n % 4]) % 8);
+          for (let i = 0; i < TYPES_ITSELF[n].length; i++) {
+            write(TYPES_ITSELF[n].slice(0, i + 1));
+            const at = caret(own), quick = i % 12 > 3;
+            pile.add(TYPES_ITSELF[n][i], at.x, at.y); show(quick ? 0.55 : 1);
+            if (await pause(quick ? 105 : 210)) return;
+          }
+          if (await pause(3200)) return;
+          write(''); if (await pause(700)) return;
+        }
+        stop();
+      })();
+    })();
     const word = 'spillbook'; [...word].forEach((ch, i) => setTimeout(() => pile.add(ch, pile.width * (0.2 + 0.6 * i / 8), calm.matches ? host.clientHeight - 90 : host.clientHeight - 260), calm.matches ? 0 : 250 + i * 110));
   }
 
@@ -206,8 +246,9 @@
       b.addEventListener('click', () => { if (!byPointer) sound.play(name, kind(k), true, code); byPointer = false; });
     });
     $('.go', li).addEventListener('click', async e => {
-      const go = e.currentTarget; if (go.classList.contains('on')) return; go.classList.add('on');
+      const go = e.currentTarget, mine = sound.epoch; if (go.classList.contains('on')) return; go.classList.add('on');
       for (const ch of 'asd dsa asd dsa\n') {
+        if (mine !== sound.epoch) break;
         const b = $$('.key[data-k]', li).find(x => x.dataset.k === (ch === '\n' ? 'Enter' : ch));
         if (b) b.classList.add('on'); sound.play(name, kind(ch), true, ch.charCodeAt(0));
         await wait(95); if (b) b.classList.remove('on'); sound.play(name, kind(ch), false, ch.charCodeAt(0)); await wait(60);
@@ -240,9 +281,37 @@
   // ---- Page furniture ----
   const menu = $('.menu'); if (menu) menu.addEventListener('click', () => menu.setAttribute('aria-expanded', $('.side').classList.toggle('open')));
   const print = $('#print'); if (print) print.addEventListener('click', () => window.print());
-  $$('.film video').forEach(v => {
-    const gone = () => { const f = v.closest('.film'); if (f) { f.hidden = true; const a = f.id && $(`.toc a[href='#${f.id}']`); if (a) a.hidden = true; } };
-    $('source', v).addEventListener('error', gone); if (v.networkState === 3) gone();
+  // A film plays by itself without sound while it is in view. Sound needs a click.
+  $$('.film').forEach(f => {
+    const v = $('video', f), loud = $('.loud', f), hold = $('.hold', f);
+    let sounding = false, held = calm.matches, near = false;
+    // A film that fails to load keeps its poster and gets the ordinary controls.
+    $('source', v).addEventListener('error', () => { v.controls = true; });
+    // If the browser refuses to start it, the ordinary controls are the way in.
+    const start = () => v.play().catch(e => { if (e.name === 'NotAllowedError') v.controls = true; });
+    const label = () => {
+      loud.textContent = sounding ? 'Start again' : 'Play with sound';
+      hold.hidden = sounding || calm.matches; hold.textContent = held ? 'Play' : 'Pause';
+      hold.setAttribute('aria-label', held ? 'Play the film without sound' : 'Pause the film');
+    };
+    const silent = () => {
+      sounding = false; v.muted = !calm.matches; v.loop = !calm.matches; v.controls = calm.matches; label();
+      if (near && !held) start();
+    };
+    const toggle = () => { held = !held; label(); if (held) v.pause(); else start(); };
+    silent();
+    loud.addEventListener('click', () => {
+      sound.hush(); document.dispatchEvent(new Event('spill:hush'));
+      sounding = true; v.loop = false; v.controls = true; v.muted = false; v.currentTime = 0; label(); start();
+    });
+    hold.addEventListener('click', toggle);
+    v.addEventListener('click', e => { if (!sounding && !v.controls) { e.preventDefault(); toggle(); } });
+    v.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); if (!calm.matches) v.currentTime = 0; silent(); });
+    document.addEventListener('spill:sound', () => { if (sounding) v.pause(); });
+    new IntersectionObserver(es => {
+      const e = es[es.length - 1]; near = e.intersectionRatio >= 0.5;
+      if (document.fullscreenElement) return;
+      if (sounding || calm.matches) { if (!e.isIntersecting) v.pause(); } else if (!near) v.pause(); else if (!held) start();
+    }, { threshold: [0, 0.25, 0.5, 0.75] }).observe(v);
   });
-  $$('img[data-soft]').forEach(i => { const gone = () => { (i.closest('figure') || i).hidden = true; }; i.addEventListener('error', gone); if (i.complete && !i.naturalWidth) gone(); });
 })();

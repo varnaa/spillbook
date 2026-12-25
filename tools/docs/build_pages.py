@@ -7,7 +7,7 @@ import html, json, pathlib, re
 DOCS = pathlib.Path(__file__).resolve().parents[2] / "docs"
 SITE = "https://houseofvarnaa.com/spillbook/"
 REPO = "https://github.com/varnaa/spillbook"
-DMG = REPO + "/releases/latest/download/Spillbook-1.6.dmg"
+DMG = REPO + "/releases/latest/download/Spillbook-1.0.dmg"
 
 THEMES = [
     ("Green Terminal", "#000000", "#82F598", "Menlo,Consolas,monospace", "Menlo", "Bright green on black."),
@@ -72,7 +72,7 @@ def steps(items):
 
 def shot(name, alt, caption=""):
     cap = f"<figcaption>{caption}</figcaption>" if caption else ""
-    return f'<figure><img data-soft src="assets/img/{name}.webp" width="1800" height="1113" loading="lazy" alt="{html.escape(alt)}">{cap}</figure>'
+    return f'<figure><img src="assets/img/{name}.webp" width="1800" height="{1153 if name == 'hero-long' else 1113}" loading="lazy" alt="{html.escape(alt)}">{cap}</figure>'
 
 
 def head(file, title, description):
@@ -155,9 +155,10 @@ OPEN_STEPS = steps([
 WHY = "<p>macOS blocks the first open because Spillbook isn't signed with an Apple developer account. You allow it once. After that it opens like any other app.</p>"
 
 
-def film(name, title, text):
-    return f'''<section class="band dark film" aria-label="{title}"><h2>{title}</h2>
-<video controls playsinline preload="metadata" poster="assets/{name}.jpg"><source src="assets/{name}.mp4" type="video/mp4"><track kind="captions" src="assets/{name}.vtt" srclang="en" label="English" default></video></section>
+def film(name, title, text, cls, anchor):
+    return f'''<section class="{cls} film" id="{anchor}"><div class="say"><h2>{title}</h2><p>{text}</p>
+<p class="act"><button class="btn loud" type="button">Play with sound</button><button class="btn plain hold" type="button" aria-label="Pause the film">Pause</button></p></div>
+<div><video controls playsinline preload="metadata" width="1920" height="1080" poster="assets/{name}.jpg" aria-label="{title}"><source src="assets/{name}.mp4" type="video/mp4"></video></div></section>
 '''
 
 
@@ -189,13 +190,13 @@ def front():
         ('<kbd>any letter</kbd>', "Fades the controls out. Move the pointer to the top of the window and they come back."),
     ])
     (DOCS / "index.html").write_text(head(
-        "index.html", "Spillbook, a loud little journal for the Mac",
-        "A free Mac journal where every key makes a real keyboard sound that gets quieter as you type faster. Plain Markdown files, no internet.") + f'''<body>
+        "index.html", "Spillbook, a sensory writing app for Mac",
+        "A sensory writing app for Mac. Spill your brains out. Free, with plain Markdown files and no internet.") + f'''<body>
 {bar("index.html")}<main id="main">
 <section class="desk"><canvas id="pile" aria-hidden="true"></canvas>
-<div class="pitch"><h1><span>Spill it</span> <span>before it's gone.</span></h1>
-<div><p>Spillbook is a Mac journal where every key makes a real keyboard sound. Type faster and it gets quieter. For writers with ADHD, AuDHD or autism, and anyone who thinks faster than a blank page allows.</p>
-<div class="act"><a class="btn" href="{DMG}">Download for Mac</a><small>Free. Version 1.6, for macOS 11 or later.</small></div></div></div>
+<div class="pitch"><h1><span>Spill your</span><span>brains out.</span></h1>
+<div><p>A sensory writing app for Mac. Dump your thoughts, messy and fast, while the sounds, colours and paper keep you in it. Made for writers with ADHD, AuDHD or autism, and for anyone whose thoughts won't wait.</p>
+<div class="act"><a class="btn" href="{DMG}">Download for Mac</a><small>Free. Version 1.0, for macOS 11 or later.</small></div></div></div>
 <div class="tools"><label>Keyboard <select id="pack">{options}</select></label>
 <fieldset class="swatches"><legend class="vh">Theme</legend>{swatches}</fieldset><span class="lab" id="theme-name" aria-live="polite">Green Terminal</span>
 <div class="end"><button class="btn plain small" id="demo" type="button">Type it for me</button><button class="btn plain small" id="mute" type="button" aria-pressed="false">Sound is on</button></div></div>
@@ -203,16 +204,16 @@ def front():
 <textarea id="paper" aria-label="Live page. Type to hear the keyboard." placeholder="Click here and type something. Then type it faster." spellcheck="false" autocomplete="off" autocapitalize="sentences"></textarea></div>
 <div class="under"><p>The app's own sounds and themes. What you type stays in this tab and is gone when you close it.</p><div class="meter"><span>Key volume</span><i><b id="meter"></b></i><span id="level">100%</span></div></div>
 <div class="floor"></div></section>
-{film("demo", "Watch it fill up", "")}
+{film("demo", "Turn your sound on.", "Slow keys ring out. Fast ones go soft. Then one sentence, on eight keyboards.", "band dark", "film")}
 <div class="band">
-<section class="shot"><div><h2>The page takes over.</h2><p>No sidebar and no word count. The controls fade while you write. Your page saves after every change.</p></div><img data-soft src="assets/img/hero-long.webp" width="1800" height="1113" alt="A long page called The Night Market in the Moonlight theme, pale blue text on navy with nothing else on screen"></section>
-<section class="shot"><div><h2>Dress it up when you feel like it.</h2><p>Gold initials, chapter ornaments, paper textures. Each page keeps its own.</p></div><img data-soft src="assets/img/hero-midnight.webp" width="1800" height="1113" loading="lazy" alt="A page called Chapter One in the Midnight Press theme, with a large gold first letter and a Victorian ornament under the title"></section>
-<section class="shot"><div><h2>Mark the good bits.</h2><p>Five highlighter colours. They stay with your words while you edit around them.</p></div><img data-soft src="assets/img/hero-highlights.webp" width="1800" height="1113" loading="lazy" alt="A page called Second draft in the Ivory Paper theme with yellow, pink, green and blue highlights"></section>
+<section class="shot"><div><h2>The page takes over.</h2><p>No sidebar and no word count. The controls fade while you write. Your page saves after every change.</p></div><img src="assets/img/hero-long.webp" width="1800" height="1153" alt="A long page called The Night Market in the Moonlight theme, pale blue text on navy with nothing else on screen"></section>
+<section class="shot"><div><h2>Dress it up when you feel like it.</h2><p>Gold initials, chapter ornaments, paper textures. Each page keeps its own.</p></div><img src="assets/img/hero-midnight.webp" width="1800" height="1113" loading="lazy" alt="A page called Chapter One in the Midnight Press theme, with a large gold first letter and a Victorian ornament under the title"></section>
+<section class="shot"><div><h2>Mark the good bits.</h2><p>Five highlighter colours. They stay with your words while you edit around them.</p></div><img src="assets/img/hero-highlights.webp" width="1800" height="1113" loading="lazy" alt="A page called Second draft in the Ivory Paper theme with yellow, pink, green and blue highlights"></section>
 </div>
 <section class="band" style="padding-top:0"><h2>What the keys do</h2><ul class="keys">{keyrows}</ul></section>
 <section class="band private" aria-label="Privacy"><p>Your pages are plain Markdown files on your own Mac, and the app never connects to the internet.</p><a href="privacy-and-files.html">See where your files are kept</a></section>
-<section class="band dark" id="download"><div class="get"><div><h2>Get Spillbook</h2><p>Free and open source, under GPL-3.0. Version 1.6 runs on macOS 11 or later, on Apple silicon and Intel Macs.</p>
-<p style="margin:1.8rem 0"><a class="btn" href="{DMG}">Download Spillbook 1.6</a></p><p><a href="{REPO}">Read the source on GitHub</a></p></div>
+<section class="band dark" id="download"><div class="get"><div><h2>Get Spillbook</h2><p>Free and open source, under GPL-3.0. Version 1.0 runs on macOS 11 or later, on Apple silicon and Intel Macs.</p>
+<p style="margin:1.8rem 0"><a class="btn" href="{DMG}">Download Spillbook 1.0</a></p><p><a href="{REPO}">Read the source on GitHub</a></p><p>Inspired in part by <a href="https://writingexamples.com/">Writing Examples</a>. Thank you to my friend Aachman for introducing me to it. He is building <a href="https://dreamywriting.com/">Dreamy</a>. If you want a proper writing tool, check it out.</p></div>
 <div><h3>The first time you open it</h3>{WHY}{OPEN_STEPS}</div></div></section>
 <section class="band"><h2>Read the docs</h2><div class="index">{index}</div></section>
 </main>
@@ -223,14 +224,14 @@ def front():
 
 def docs():
     page("welcome.html", "Welcome",
-         "Spillbook is a Mac app for writing before the thought gets away. The keys make real keyboard sounds, the screen stays clear, and your pages are plain files on your Mac.",
+         "A sensory writing app for Mac. Spill your brains out. The screen stays clear while you type, and your pages are plain files on your Mac.",
          "hi!",
          sec("Your first five minutes", steps([
              '<a href="getting-started.html">Download and open Spillbook</a>, then type anything.',
              'Pick a keyboard from the <strong>Sound</strong> menu. You can <a href="sounds.html">play all fifteen here</a> first.',
              "Press " + keys("⌘ 1") + " to " + keys("⌘ 8") + ' to try the <a href="themes.html">themes</a>.',
              'Type <kbd>/</kbd> at the start of a line to open the <a href="slash-menu.html">slash menu</a>.']))
-         + f'<section class="sec film" id="watch-the-tour"><h2>Watch the tour</h2><div><video controls playsinline preload="metadata" poster="assets/walkthrough.jpg"><source src="assets/walkthrough.mp4" type="video/mp4"><track kind="captions" src="assets/walkthrough.vtt" srclang="en" label="English" default></video></div></section>'
+         + film("walkthrough", "Watch the tour", "The whole app in 79 seconds.", "sec", "watch-the-tour")
          + sec("What you get", shot("hero-terminal", "A page called A glass of water in the Green Terminal theme", "The Green Terminal theme, which you see the first time you open the app.")
                + '''<ul style="margin-top:1.4rem"><li><strong>Fifteen keyboards</strong> that get quieter as you type faster. Backspace has its own sound.</li>
 <li><strong>Eight themes</strong>, from green terminal to rose letter paper.</li>
@@ -249,7 +250,7 @@ def docs():
 
     page("getting-started.html", "Getting started",
          "Download Spillbook, tell macOS you trust it, and write your first page.", ["↓", "⌘", "N"],
-         sec("Download and open", f'<p><a class="btn" href="{DMG}">Download Spillbook 1.6</a></p><p>It needs macOS 11 or later and runs on Apple silicon and Intel Macs.</p>{OPEN_STEPS}{WHY}')
+         sec("Download and open", f'<p><a class="btn" href="{DMG}">Download Spillbook 1.0</a></p><p>It needs macOS 11 or later and runs on Apple silicon and Intel Macs.</p>{OPEN_STEPS}{WHY}')
          + sec("Write your first page", steps([
              "Click <strong>New Page</strong>, or press " + keys("⌘ N") + '. The cursor lands in the title, where it says "Page title".',
              "Type a title and press Return. Click the page and start writing. Spillbook saves after every change.",
@@ -336,7 +337,7 @@ def docs():
     gallery = '<section class="theme" id="how-themes-work" style="--bg:#fff;--fg:#17264A;--ff:var(--type)"><div><h2>How themes work</h2></div><div><p style="font-family:var(--read)">A theme sets the page colour, the text colour and the font. Choose one from the <strong>Themes</strong> menu or press its shortcut. Spillbook remembers it.</p><p style="font-family:var(--read);margin:0">To change the font or add paper texture on one page only, use the <a href="slash-menu.html" style="font-family:inherit">slash menu</a>.</p></div></section>\n'
     for i, (n, bg, fg, ff, font, d) in enumerate(THEMES, 1):
         gallery += (f'<article class="theme" id="{slug(n)}" style="--bg:{bg};--fg:{fg};--ff:{html.escape(ff)}"><div><h2>{n}</h2><p>{d} The font is {font}.</p><p>{keys(f"⌘ {i}")}</p>'
-                    f'<a href="index.html?theme={i}">Type on this theme</a></div><img data-soft src="assets/img/theme-{slug(n)}.webp" width="1800" height="1059" loading="lazy" alt="A journal page in the {n} theme"></article>\n')
+                    f'<a href="index.html?theme={i}">Type on this theme</a></div><img src="assets/img/theme-{slug(n)}.webp" width="1800" height="1059" loading="lazy" alt="A journal page in the {n} theme"></article>\n')
     page("themes.html", "Themes", "Eight ways for a page to look. Each has its own colours and its own font.", ["1", "2", "8"], gallery,
          "All eight Spillbook themes in their own colours and fonts, from Green Terminal to Midnight Press.")
 
