@@ -3,6 +3,9 @@ import Cocoa
 // The tests run unseen and unheard: no Dock icon, no window on screen, no sound.
 // Settings and pages live in throwaway places.
 setvbuf(stdout, nil, _IOLBF, 0)
+// Finder lets an app hold 256 files open, a terminal many more. The tests get what the app gets.
+var openFileLimit = rlimit(rlim_cur: 256, rlim_max: 256)
+setrlimit(RLIMIT_NOFILE, &openFileLimit)
 UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true])
 app.setActivationPolicy(.prohibited)
 
@@ -31,6 +34,7 @@ workspace.testWritingRoom()
 workspace.testPlanets()
 workspace.testStrayThoughts()
 workspace.testColourMeanings()
+workspace.testFullScreen()
 test("no window was shown") { expect(!workspace.window.isVisible && !workspace.colourReader.isVisible) }
 
 prefs.removePersistentDomain(forName: suite)

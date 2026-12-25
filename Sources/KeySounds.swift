@@ -25,7 +25,9 @@ enum MouseTone: String, CaseIterable {
 
 // Plays a recording for each key and mouse button.
 final class KeySounds {
-    var pack = packs[0]
+    var pack = packs[0] {
+        didSet { if pack != oldValue { library.warmUp(folder: pack) } }
+    }
     var volume: Float = 0.5
     // Softer at speed and slightly different at every key, as on a real keyboard.
     var isNatural = true
@@ -53,6 +55,11 @@ final class KeySounds {
     private var dynamics = TypingDynamics()
     private var lastRecording: Recording?
     private var ringing: [AVAudioPlayer] = []
+
+    init() {
+        library.warmUp(folder: pack)
+        library.warmUp(folder: "Mouse")
+    }
 
     @discardableResult func play(_ event: NSEvent) -> Bool {
         switch event.type {
@@ -88,8 +95,7 @@ final class KeySounds {
         var recordings = library.recordings(folder: sound.folder, key: sound.key, phase: sound.phase)
         // The same recording twice in a row sounds like a machine.
         if isNatural && recordings.count > 1 { recordings.removeAll { $0 === lastRecording } }
-        guard let recording = recordings.randomElement() else { return false }
-        let player = recording.nextPlayer()
+        guard let recording = recordings.randomElement(), let player = recording.nextPlayer() else { return false }
         if isNatural {
             lastRecording = recording
             ringing.removeAll { $0 === player }

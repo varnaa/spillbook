@@ -11,7 +11,6 @@ final class Sky: NSView {
     private var ink = NSColor.white
     private var shown: CGFloat = 0.5
     private var timer: Timer?
-    private let planetSize: CGFloat = 150
     private let step: CGFloat = 1 / 160
 
     override var isOpaque: Bool { false }
@@ -23,6 +22,9 @@ final class Sky: NSView {
         isHidden = planet == nil
         needsDisplay = true
     }
+
+    // Grows with the window, so the planet does not look lost on a full screen.
+    var planetSize: CGFloat { max(150, bounds.height * 3 / 14) }
 
     // The highest point the planet reaches.
     var top: CGFloat { orbit.maxY + planetSize / 2 }

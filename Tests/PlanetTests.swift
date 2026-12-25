@@ -2,6 +2,22 @@ import Cocoa
 
 extension Workspace {
     func testPlanets() {
+        test("the app starts in a planet theme") {
+            prefs.removeObject(forKey: Setting.theme)
+            givenPage()
+            apply()
+            expect(planet == .rahu && !sky.isHidden)
+        }
+
+        test("the planet is larger in a larger window") {
+            let sky = Sky(frame: NSRect(x: 0, y: 0, width: 1024, height: 700))
+            expectEqual(sky.planetSize, 150)
+            sky.frame.size = NSSize(width: 1728, height: 1120)
+            expectEqual(sky.planetSize, 240)
+            sky.frame.size = NSSize(width: 420, height: 320)
+            expectEqual(sky.planetSize, 150)
+        }
+
         test("each planet has a theme with its picture and writing that is easy to read") {
             givenPage()
             for planet in Planet.allCases {

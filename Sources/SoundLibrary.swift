@@ -23,6 +23,14 @@ final class SoundLibrary {
         }
     }
 
+    // Gets a keyboard ready before the first key. One recording at a time, so the window never waits for all of them.
+    func warmUp(folder: String) {
+        let recordings = (folders[folder] ?? [:]).values.flatMap { $0.values.joined() }
+        for recording in recordings {
+            DispatchQueue.main.async { recording.warmUp() }
+        }
+    }
+
     // Keyboards without a recording for a key use the one for an ordinary key.
     func recordings(folder: String, key: String, phase: String) -> [Recording] {
         let sounds = folders[folder] ?? [:]
@@ -31,22 +39,38 @@ final class SoundLibrary {
     }
 }
 
-// One sound file. It has a few players, so that fast typing can overlap.
+// One sound, with up to four players so that fast typing can overlap. The players share one copy in memory:
+// a player made from a file keeps it open, and an app started from Finder may only have 256 files open.
 final class Recording {
-    private let players: [AVAudioPlayer]
+    private let sound: Data
+    private var players: [AVAudioPlayer] = []
     private var next = 0
 
     init?(file: URL) {
-        players = (0..<4).compactMap { _ in try? AVAudioPlayer(contentsOf: file) }
-        guard !players.isEmpty else { return nil }
-        for player in players {
-            player.enableRate = true
-            player.prepareToPlay()
-        }
+        guard let sound = try? Data(contentsOf: file) else { return nil }
+        self.sound = sound
     }
 
-    func nextPlayer() -> AVAudioPlayer {
+    func warmUp() {
+        if players.isEmpty, let player = makePlayer() { players.append(player) }
+    }
+
+    // Players are made when they are first needed. Making them all at once held up the launch for seconds.
+    func nextPlayer() -> AVAudioPlayer? {
+        if let idle = players.first(where: { !$0.isPlaying }) { return idle }
+        if players.count < 4, let player = makePlayer() {
+            players.append(player)
+            return player
+        }
+        guard !players.isEmpty else { return nil }
         defer { next = (next + 1) % players.count }
         return players[next]
+    }
+
+    private func makePlayer() -> AVAudioPlayer? {
+        let player = try? AVAudioPlayer(data: sound)
+        player?.enableRate = true
+        player?.prepareToPlay()
+        return player
     }
 }

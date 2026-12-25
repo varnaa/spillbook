@@ -3,6 +3,14 @@ tags: [writing, spillbook, changelog]
 ---
 # Changelog
 
+## 1.1.1
+
+- Full screen no longer crashes.
+- Pages save when the app is opened from Finder or the Dock.
+- Every key sound loads, and the app starts faster.
+- Planets are larger and sharper in a large window.
+- The app starts in the purple Rahu theme.
+
 ## 1.1
 
 - **Planets.** Nine planets, each with its own gem colours. The planet moves across the bottom as you type. There are planet ornaments, dividers and rules too.

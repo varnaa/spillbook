@@ -26,6 +26,26 @@ func testTypingDynamics() {
 
 extension Workspace {
     func testSounds() {
+        test("every recording that comes with the app is loaded") {
+            let root = Bundle.main.resourceURL!.appendingPathComponent("Sounds")
+            let library = SoundLibrary(root: root)
+            for folder in packs + ["Mouse"] {
+                let data = try Data(contentsOf: root.appendingPathComponent("\(folder)/config.json"))
+                let config = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+                for (key, phases) in config["sounds"] as! [String: [String: [String]]] {
+                    for (phase, files) in phases {
+                        let loaded = library.recordings(folder: folder, key: key, phase: phase).count
+                        expectEqual(loaded, files.count, "\(folder), \(key) \(phase)")
+                    }
+                }
+            }
+        }
+
+        test("the sounds leave the app room to open other files") {
+            let open = (0..<Int32(openFileLimit.rlim_cur)).filter { fcntl($0, F_GETFD) != -1 }.count
+            expect(open < 64, "\(open) files are open")
+        }
+
         test("every keyboard has a sound for letters, space, Return and backspace") {
             for pack in packs {
                 audio.pack = pack

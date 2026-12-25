@@ -32,7 +32,8 @@ enum Setting {
 
     static func registerDefaults() {
         prefs.register(defaults: [
-            theme: 0, textSize: 21, typewriterScrolling: true, autoCapitalize: false, planetsMove: true,
+            theme: themes.firstIndex { $0.planet == .rahu } ?? 0, textSize: 21, typewriterScrolling: true,
+            autoCapitalize: false, planetsMove: true,
             keyboard: packs[0], volume: 50, mouseClicks: true, mouseTone: "Classic", mouseVolume: "100%",
             distinctBackspace: true, backspaceSound: "Follow Keyboard", backspaceVolume: "100%",
         ])
