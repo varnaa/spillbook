@@ -2,7 +2,7 @@
 
 docs/index.html is written by hand. The published files in docs/ are plain HTML and need no build step to serve.
 """
-import html, json, pathlib, re, sys
+import hashlib, html, json, pathlib, re, sys
 
 from copy_text import T, keys, plain
 
@@ -174,4 +174,10 @@ def film(name, title, text, cls, anchor):
 if __name__ == "__main__":
     import help_pages
     help_pages.docs()
+    # Browsers keep scripts and styles for hours. A version in each link makes a new page load its own files.
+    def stamp(match):
+        version = hashlib.sha256((DOCS / match[1]).read_bytes()).hexdigest()[:8]
+        return f'"{match[1]}?v={version}"'
+    for page in DOCS.glob("*.html"):
+        page.write_text(re.sub(r'"(assets/\w+\.(?:css|js))(?:\?v=\w+)?"', stamp, page.read_text()))
     print("Wrote the help pages")
