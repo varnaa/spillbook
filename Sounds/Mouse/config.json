@@ -1,0 +1,38 @@
+{
+  "id": "b7e4c1d9-3a62-4f08-9c5e-2d7a6b40f1e3",
+  "metadata": {
+    "name": "Mouse",
+    "brand": "Razer",
+    "author": "Sadiquecat",
+    "category": "mouse",
+    "supportsKeyUp": true
+  },
+  "license": {
+    "type": "CC0",
+    "url": "LICENSE"
+  },
+  "sounds": {
+    "left": {
+      "down": [
+        "left-down.wav"
+      ],
+      "up": [
+        "left-up.wav"
+      ]
+    },
+    "right": {
+      "down": [
+        "right-down.wav"
+      ],
+      "up": [
+        "right-up.wav"
+      ]
+    }
+  },
+  "writeroom": {
+    "clickOnRepeat": false,
+    "pitchVariation": 1.0,
+    "speedDucking": false,
+    "sourceURL": "https://github.com/kamillobinski/thock-soundpacks"
+  }
+}

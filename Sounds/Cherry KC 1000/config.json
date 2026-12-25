@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "name": "Cherry KC 1000",
+    "brand": "Cherry KC 1000",
+    "author": "Keyboard Soundpack #1 (OpenGameArt)",
+    "supportsKeyUp": true,
+    "category": "keyboard"
+  },
+  "license": {
+    "type": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "sounds": {
+    "default": {
+      "down": [
+        "keypress-001.wav",
+        "keypress-002.wav",
+        "keypress-003.wav",
+        "keypress-004.wav",
+        "keypress-005.wav",
+        "keypress-006.wav",
+        "keypress-007.wav",
+        "keypress-008.wav",
+        "keypress-009.wav",
+        "keypress-010.wav",
+        "keypress-011.wav",
+        "keypress-012.wav"
+      ],
+      "up": [
+        "keypress-031.wav",
+        "keypress-032.wav"
+      ]
+    },
+    "space": {
+      "down": [
+        "keypress-013.wav",
+        "keypress-014.wav",
+        "keypress-015.wav",
+        "keypress-016.wav"
+      ],
+      "up": [
+        "keypress-031.wav",
+        "keypress-032.wav"
+      ]
+    },
+    "enter": {
+      "down": [
+        "keypress-017.wav",
+        "keypress-018.wav",
+        "keypress-019.wav",
+        "keypress-020.wav"
+      ],
+      "up": [
+        "keypress-031.wav",
+        "keypress-032.wav"
+      ]
+    },
+    "backspace": {
+      "down": [
+        "keypress-021.wav",
+        "keypress-022.wav",
+        "keypress-023.wav",
+        "keypress-024.wav"
+      ],
+      "up": [
+        "keypress-031.wav",
+        "keypress-032.wav"
+      ]
+    }
+  },
+  "writeroom": {
+    "sourceURL": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes"
+  }
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spillbook, a loud little journal for the Mac</title>
+<meta name="description" content="A free Mac journal where every key makes a real keyboard sound that gets quieter as you type faster. Plain Markdown files, no internet.">
+<link rel="canonical" href="https://houseofvarnaa.com/spillbook/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spillbook">
+<meta property="og:title" content="Spillbook, a loud little journal for the Mac">
+<meta property="og:description" content="A free Mac journal where every key makes a real keyboard sound that gets quieter as you type faster. Plain Markdown files, no internet.">
+<meta property="og:url" content="https://houseofvarnaa.com/spillbook/">
+<meta property="og:image" content="https://houseofvarnaa.com/spillbook/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Spillbook. Spill it before it's gone.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="bar"><a class="logo" href="index.html"><img src="assets/logo.svg" width="217" height="46" alt="Spillbook, home"></a>
+<nav aria-label="Site"><a href="welcome.html" class="keep">Docs</a><a href="sounds.html">Sounds</a><a href="themes.html">Themes</a><a href="https://github.com/varnaa/spillbook">Source</a></nav>
+<a class="btn small" href="https://github.com/varnaa/spillbook/releases/latest/download/Spillbook-1.6.dmg">Download</a></header>
+<main id="main">
+<section class="desk"><canvas id="pile" aria-hidden="true"></canvas>
+<div class="pitch"><h1><span>Spill it</span> <span>before it's gone.</span></h1>
+<div><p>Spillbook is a Mac journal where every key makes a real keyboard sound. Type faster and it gets quieter. For writers with ADHD, AuDHD or autism, and anyone who thinks faster than a blank page allows.</p>
+<div class="act"><a class="btn" href="https://github.com/varnaa/spillbook/releases/latest/download/Spillbook-1.6.dmg">Download for Mac</a><small>Free. Version 1.6, for macOS 11 or later.</small></div></div></div>
+<div class="tools"><label>Keyboard <select id="pack"><option>Typewriter</option><option>Terminal</option><option>Office Keyboard</option><option>Laptop Keys</option><option>Alpaca</option><option>Cherry KC 1000</option><option>Cherry MX Black</option><option>Cherry MX Blue</option><option>Cherry MX Brown</option><option>Gateron Black Ink</option><option>Gateron Red Ink</option><option>Kailh Box Navy</option><option>NovelKeys Cream</option><option>Topre</option><option>Turquoise Tealios</option></select></label>
+<fieldset class="swatches"><legend class="vh">Theme</legend><button type="button" style="background:#000000;color:#82F598;font-family:Menlo,Consolas,monospace" aria-pressed="true" aria-label="Green Terminal" title="Green Terminal">a</button><button type="button" style="background:#000000;color:#FFBC54;font-family:Monaco,Menlo,Consolas,monospace" aria-pressed="false" aria-label="Amber Terminal" title="Amber Terminal">a</button><button type="button" style="background:#0D1520;color:#CEE7FD;font-family:Menlo,Consolas,monospace" aria-pressed="false" aria-label="Moonlight" title="Moonlight">a</button><button type="button" style="background:#FFF9EB;color:#302C26;font-family:Georgia,serif" aria-pressed="false" aria-label="Ivory Paper" title="Ivory Paper">a</button><button type="button" style="background:#E8D5AF;color:#432E21;font-family:&#x27;American Typewriter&#x27;,&#x27;Courier New&#x27;,serif" aria-pressed="false" aria-label="Vintage Ribbon" title="Vintage Ribbon">a</button><button type="button" style="background:#E6EEF1;color:#18385C;font-family:Courier,&#x27;Courier New&#x27;,monospace" aria-pressed="false" aria-label="Blue Carbon" title="Blue Carbon">a</button><button type="button" style="background:#F7E6E0;color:#502F38;font-family:Baskerville,Georgia,serif" aria-pressed="false" aria-label="Rose Letter" title="Rose Letter">a</button><button type="button" style="background:#211B18;color:#F5DDB7;font-family:&#x27;American Typewriter&#x27;,&#x27;Courier New&#x27;,serif" aria-pressed="false" aria-label="Midnight Press" title="Midnight Press">a</button></fieldset><span class="lab" id="theme-name" aria-live="polite">Green Terminal</span>
+<div class="end"><button class="btn plain small" id="demo" type="button">Type it for me</button><button class="btn plain small" id="mute" type="button" aria-pressed="false">Sound is on</button></div></div>
+<div class="sheet"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><p class="title">Try it right here</p>
+<textarea id="paper" aria-label="Live page. Type to hear the keyboard." placeholder="Click here and type something. Then type it faster." spellcheck="false" autocomplete="off" autocapitalize="sentences"></textarea></div>
+<div class="under"><p>The app's own sounds and themes. What you type stays in this tab and is gone when you close it.</p><div class="meter"><span>Key volume</span><i><b id="meter"></b></i><span id="level">100%</span></div></div>
+<div class="floor"></div></section>
+<section class="band dark film" aria-label="Watch it fill up"><h2>Watch it fill up</h2>
+<video controls playsinline preload="metadata" poster="assets/demo.jpg"><source src="assets/demo.mp4" type="video/mp4"><track kind="captions" src="assets/demo.vtt" srclang="en" label="English" default></video></section>
+
+<div class="band">
+<section class="shot"><div><h2>The page takes over.</h2><p>No sidebar and no word count. The controls fade while you write. Your page saves after every change.</p></div><img data-soft src="assets/img/hero-long.webp" width="1800" height="1113" alt="A long page called The Night Market in the Moonlight theme, pale blue text on navy with nothing else on screen"></section>
+<section class="shot"><div><h2>Dress it up when you feel like it.</h2><p>Gold initials, chapter ornaments, paper textures. Each page keeps its own.</p></div><img data-soft src="assets/img/hero-midnight.webp" width="1800" height="1113" loading="lazy" alt="A page called Chapter One in the Midnight Press theme, with a large gold first letter and a Victorian ornament under the title"></section>
+<section class="shot"><div><h2>Mark the good bits.</h2><p>Five highlighter colours. They stay with your words while you edit around them.</p></div><img data-soft src="assets/img/hero-highlights.webp" width="1800" height="1113" loading="lazy" alt="A page called Second draft in the Ivory Paper theme with yellow, pink, green and blue highlights"></section>
+</div>
+<section class="band" style="padding-top:0"><h2>What the keys do</h2><ul class="keys"><li><div><span role="img" aria-label="slash"><kbd>/</kbd></span></div><p>Opens the <a href="slash-menu.html">slash menu</a> at the start of a line: pull quotes, rules, highlighters, fonts and paper.</p></li><li><div><span role="img" aria-label="Command N"><kbd>⌘</kbd><kbd>N</kbd></span></div><p>Starts a new page. The one you were on is already saved.</p></li><li><div><span role="img" aria-label="Command T"><kbd>⌘</kbd><kbd>T</kbd></span></div><p>Keeps the line you're writing near the middle of the window. It's on from the start.</p></li><li><div><span role="img" aria-label="Command 1"><kbd>⌘</kbd><kbd>1</kbd></span> to <span role="img" aria-label="Command 8"><kbd>⌘</kbd><kbd>8</kbd></span></div><p>Changes the <a href="themes.html">theme</a>, from green terminal to rose letter paper.</p></li><li><div><kbd role="img" aria-label="Backspace">⌫</kbd></div><p>Has its own sound, so you can hear yourself change your mind.</p></li><li><div><kbd>any letter</kbd></div><p>Fades the controls out. Move the pointer to the top of the window and they come back.</p></li></ul></section>
+<section class="band private" aria-label="Privacy"><p>Your pages are plain Markdown files on your own Mac, and the app never connects to the internet.</p><a href="privacy-and-files.html">See where your files are kept</a></section>
+<section class="band dark" id="download"><div class="get"><div><h2>Get Spillbook</h2><p>Free and open source, under GPL-3.0. Version 1.6 runs on macOS 11 or later, on Apple silicon and Intel Macs.</p>
+<p style="margin:1.8rem 0"><a class="btn" href="https://github.com/varnaa/spillbook/releases/latest/download/Spillbook-1.6.dmg">Download Spillbook 1.6</a></p><p><a href="https://github.com/varnaa/spillbook">Read the source on GitHub</a></p></div>
+<div><h3>The first time you open it</h3><p>macOS blocks the first open because Spillbook isn't signed with an Apple developer account. You allow it once. After that it opens like any other app.</p><ol class="steps"><li>Open the download and drag Spillbook into Applications.</li><li>Open Spillbook. macOS blocks it. Click <strong>Done</strong>.</li><li>Open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>. Scroll down to Security.</li><li>Next to the message about Spillbook, click <strong>Open Anyway</strong>. Confirm with your password or Touch ID.</li></ol></div></div></section>
+<section class="band"><h2>Read the docs</h2><div class="index"><a href="getting-started.html"><strong>Getting started</strong>Download it, open it, write a first page.</a><a href="pages-and-titles.html"><strong>Pages and titles</strong>Name, switch and style your pages.</a><a href="slash-menu.html"><strong>The slash menu</strong>Quotes, rules and every page style, behind one key.</a><a href="writing-tools.html"><strong>Writing tools</strong>Five small tools. Try three of them on the page.</a><a href="themes.html"><strong>Themes</strong>All eight, each in its own colours and font.</a><a href="sounds.html"><strong>Sounds</strong>Play all fifteen keyboards.</a><a href="shortcuts.html"><strong>Keyboard shortcuts</strong>Every shortcut on one sheet you can print.</a><a href="privacy-and-files.html"><strong>Privacy and files</strong>Where your writing lives, and what gets sent.</a><a href="faq.html"><strong>Questions</strong>Short answers to common questions.</a></div></section>
+</main>
+<footer><img src="assets/logo.svg" width="160" height="34" alt="Spillbook"><span>Free, under GPL-3.0</span>
+<a href="https://github.com/varnaa/spillbook">Source code</a><a href="https://github.com/varnaa/spillbook/issues">Report a problem</a><span>Made by <a href="https://houseofvarnaa.com">Varnaa</a></span></footer>
+<script>window.SPILL_THEMES=[{"name": "Green Terminal", "bg": "#000000", "fg": "#82F598", "font": "Menlo,Consolas,monospace"}, {"name": "Amber Terminal", "bg": "#000000", "fg": "#FFBC54", "font": "Monaco,Menlo,Consolas,monospace"}, {"name": "Moonlight", "bg": "#0D1520", "fg": "#CEE7FD", "font": "Menlo,Consolas,monospace"}, {"name": "Ivory Paper", "bg": "#FFF9EB", "fg": "#302C26", "font": "Georgia,serif"}, {"name": "Vintage Ribbon", "bg": "#E8D5AF", "fg": "#432E21", "font": "'American Typewriter','Courier New',serif"}, {"name": "Blue Carbon", "bg": "#E6EEF1", "fg": "#18385C", "font": "Courier,'Courier New',monospace"}, {"name": "Rose Letter", "bg": "#F7E6E0", "fg": "#502F38", "font": "Baskerville,Georgia,serif"}, {"name": "Midnight Press", "bg": "#211B18", "fg": "#F5DDB7", "font": "'American Typewriter','Courier New',serif"}]</script><script src="assets/site.js"></script>
+</body></html>

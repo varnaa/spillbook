@@ -1,0 +1,30 @@
+MIT License
+
+Copyright (c) Thomas Lai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+---
+Pack: NovelKeys Cream
+Author: Thomas Lai (tplai), kbsim
+Source: https://github.com/tplai/kbsim (commit ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4), folder src/assets/audio/cream/
+Licence: MIT (LICENSE.md in that repository)
+Conversion: mp3 to 16-bit WAV with ffmpeg, same sample rate and channels, no filter or EQ.
+Source files (sha256 prefix):
+  backspace.wav <- press/BACKSPACE.mp3 sha256:cb9512dd65874137
+  press_row0.wav <- press/GENERIC_R0.mp3 sha256:8e3256ddb5a1aed4
+  press_row1.wav <- press/GENERIC_R1.mp3 sha256:a45a8f73ce869870
+  press_row2.wav <- press/GENERIC_R2.mp3 sha256:9a54ada9209a4eca
+  press_row3.wav <- press/GENERIC_R3.mp3 sha256:b7100272f9a80f70
+  press_row4.wav <- press/GENERIC_R4.mp3 sha256:5472497fae5cd4ca
+  release.wav <- release/GENERIC.mp3 sha256:cbf79b16855fc346
+  release_backspace.wav <- release/BACKSPACE.mp3 sha256:331c4a71da8fbdb8
+  release_return.wav <- release/ENTER.mp3 sha256:610aa949f67fb72b
+  release_space.wav <- release/SPACE.mp3 sha256:5a680831d4d67f8d
+  return.wav <- press/ENTER.mp3 sha256:78947470c4f3c757
+  space.wav <- press/SPACE.mp3 sha256:72f7101819fbd08c
+Pack gain: x1.2982 so the loudest peak is -3 dBFS (original peak 0.5453).

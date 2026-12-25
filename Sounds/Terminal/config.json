@@ -1,0 +1,69 @@
+{
+  "id": "5f0c3e2a-1d0e-4b7c-9a2f-1c201220d3c1",
+  "metadata": {
+    "name": "Terminal",
+    "brand": "DEC",
+    "author": "WriteRoom",
+    "category": "keyboard",
+    "supportsKeyUp": true
+  },
+  "license": {
+    "type": "MIT",
+    "url": "LICENSE"
+  },
+  "sounds": {
+    "default": {
+      "down": [
+        "click.wav"
+      ],
+      "up": [
+        "release.wav"
+      ]
+    },
+    "space": {
+      "down": [
+        "click.wav"
+      ],
+      "up": [
+        "release.wav"
+      ]
+    },
+    "enter": {
+      "down": [
+        "click.wav"
+      ],
+      "up": [
+        "release.wav"
+      ]
+    },
+    "del": {
+      "down": [
+        "click.wav"
+      ],
+      "up": [
+        "release.wav"
+      ]
+    },
+    "shiftLeft": {
+      "down": [],
+      "up": []
+    },
+    "shiftRight": {
+      "down": [],
+      "up": []
+    },
+    "ctrlLeft": {
+      "down": [],
+      "up": []
+    },
+    "ctrlRight": {
+      "down": [],
+      "up": []
+    }
+  },
+  "writeroom": {
+    "clickOnRepeat": true,
+    "speedDucking": false,
+    "pitchVariation": 0
+  }
+}

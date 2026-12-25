@@ -1,0 +1,30 @@
+MIT License
+
+Copyright (c) Thomas Lai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+---
+Pack: Turquoise Tealios
+Author: Thomas Lai (tplai), kbsim
+Source: https://github.com/tplai/kbsim (commit ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4), folder src/assets/audio/turquoise/
+Licence: MIT (LICENSE.md in that repository)
+Conversion: mp3 to 16-bit WAV with ffmpeg, same sample rate and channels, no filter or EQ.
+Source files (sha256 prefix):
+  backspace.wav <- press/BACKSPACE.mp3 sha256:c1c81bc9abf87914
+  press_row0.wav <- press/GENERIC_R0.mp3 sha256:4f08f0862685d5b3
+  press_row1.wav <- press/GENERIC_R1.mp3 sha256:5e4d3bdd956760fd
+  press_row2.wav <- press/GENERIC_R2.mp3 sha256:06ab4c0ffc7f37ed
+  press_row3.wav <- press/GENERIC_R3.mp3 sha256:b310eaff87450c28
+  press_row4.wav <- press/GENERIC_R4.mp3 sha256:a745cc55cc453c74
+  release.wav <- release/GENERIC.mp3 sha256:086fbb780ab02f2d
+  release_backspace.wav <- release/BACKSPACE.mp3 sha256:2415a4c37fab40e1
+  release_return.wav <- release/ENTER.mp3 sha256:7a916fca4c1a27dd
+  release_space.wav <- release/SPACE.mp3 sha256:f08384868eadc734
+  return.wav <- press/ENTER.mp3 sha256:de635098bee3f114
+  space.wav <- press/SPACE.mp3 sha256:cc122ddcfb66fb1a
+Pack gain: x2.4984 so the loudest peak is -3 dBFS (original peak 0.2834).

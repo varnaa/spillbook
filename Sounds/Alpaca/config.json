@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "name": "Alpaca",
+    "brand": "Alpaca",
+    "author": "tplai",
+    "supportsKeyUp": true,
+    "category": "keyboard"
+  },
+  "license": {
+    "type": "MIT",
+    "url": "https://github.com/tplai/kbsim/blob/master/LICENSE.md"
+  },
+  "sounds": {
+    "default": {
+      "down": [
+        "press_row1.wav",
+        "press_row2.wav",
+        "press_row3.wav",
+        "press_row4.wav"
+      ],
+      "up": [
+        "release.wav"
+      ]
+    },
+    "space": {
+      "down": [
+        "space.wav"
+      ],
+      "up": [
+        "release_space.wav"
+      ]
+    },
+    "enter": {
+      "down": [
+        "return.wav"
+      ],
+      "up": [
+        "release_return.wav"
+      ]
+    },
+    "backspace": {
+      "down": [
+        "backspace.wav"
+      ],
+      "up": [
+        "release_backspace.wav"
+      ]
+    }
+  },
+  "writeroom": {
+    "sourceURL": "https://github.com/tplai/kbsim"
+  }
+}

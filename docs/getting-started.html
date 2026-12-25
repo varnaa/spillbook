@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started | Spillbook</title>
+<meta name="description" content="Download Spillbook for Mac, get past the first-open warning, and write your first page.">
+<link rel="canonical" href="https://houseofvarnaa.com/spillbook/getting-started.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spillbook">
+<meta property="og:title" content="Getting started | Spillbook">
+<meta property="og:description" content="Download Spillbook for Mac, get past the first-open warning, and write your first page.">
+<meta property="og:url" content="https://houseofvarnaa.com/spillbook/getting-started.html">
+<meta property="og:image" content="https://houseofvarnaa.com/spillbook/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Spillbook. Spill it before it's gone.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="bar"><a class="logo" href="index.html"><img src="assets/logo.svg" width="217" height="46" alt="Spillbook, home"></a>
+<nav aria-label="Site"><a href="welcome.html" class="keep">Docs</a><a href="sounds.html">Sounds</a><a href="themes.html">Themes</a><a href="https://github.com/varnaa/spillbook">Source</a></nav>
+<a class="btn small" href="https://github.com/varnaa/spillbook/releases/latest/download/Spillbook-1.6.dmg">Download</a></header>
+<div class="docs"><nav class="side" aria-label="Docs"><button class="menu" aria-expanded="false" aria-controls="chapters">All docs pages <kbd>☰</kbd></button><div id="chapters"><b>Start</b><a href="welcome.html">Welcome</a><a href="getting-started.html" aria-current="page">Getting started</a><b>Write</b><a href="pages-and-titles.html">Pages and titles</a><a href="slash-menu.html">The slash menu</a><a href="writing-tools.html">Writing tools</a><b>Look and sound</b><a href="themes.html">Themes</a><a href="sounds.html">Sounds</a><b>Look it up</b><a href="shortcuts.html">Keyboard shortcuts</a><a href="privacy-and-files.html">Privacy and files</a><a href="faq.html">Questions</a></div></nav>
+<main id="main"><header class="head dark"><div><h1>Getting started</h1><p>Download Spillbook, tell macOS you trust it, and write your first page.</p></div><div class="spill" aria-hidden="true"><span class="cap g"><span>↓</span></span><span class="cap r"><span>⌘</span></span><span class="cap b"><span>N</span></span></div></header>
+<nav class="toc" aria-label="On this page"><b>On this page</b><a href="#download-and-open">Download and open</a><a href="#write-your-first-page">Write your first page</a><a href="#make-it-yours">Make it yours</a><a href="#coming-from-clack">Coming from Clack</a><a href="#build-it-from-source">Build it from source</a></nav>
+<div class="body">
+<section class="sec" id="download-and-open"><h2>Download and open</h2><div><p><a class="btn" href="https://github.com/varnaa/spillbook/releases/latest/download/Spillbook-1.6.dmg">Download Spillbook 1.6</a></p><p>It needs macOS 11 or later and runs on Apple silicon and Intel Macs.</p><ol class="steps"><li>Open the download and drag Spillbook into Applications.</li><li>Open Spillbook. macOS blocks it. Click <strong>Done</strong>.</li><li>Open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>. Scroll down to Security.</li><li>Next to the message about Spillbook, click <strong>Open Anyway</strong>. Confirm with your password or Touch ID.</li></ol><p>macOS blocks the first open because Spillbook isn't signed with an Apple developer account. You allow it once. After that it opens like any other app.</p></div></section>
+<section class="sec" id="write-your-first-page"><h2>Write your first page</h2><div><ol class="steps"><li>Click <strong>New Page</strong>, or press <span role="img" aria-label="Command N"><kbd>⌘</kbd><kbd>N</kbd></span>. The cursor lands in the title, where it says "Page title".</li><li>Type a title and press Return. Click the page and start writing. Spillbook saves after every change.</li><li>Watch the page picker fade as you type. Move the pointer to the top of the window to bring it back.</li><li>Type <kbd>/</kbd> at the start of a line to try the <a href="slash-menu.html">slash menu</a>.</li></ol></div></section>
+<section class="sec" id="make-it-yours"><h2>Make it yours</h2><div><ul><li>Press <span role="img" aria-label="Command 1"><kbd>⌘</kbd><kbd>1</kbd></span> to <span role="img" aria-label="Command 8"><kbd>⌘</kbd><kbd>8</kbd></span> to change the theme.</li><li>Press <span role="img" aria-label="Command equals"><kbd>⌘</kbd><kbd>=</kbd></span> for larger text and <span role="img" aria-label="Command minus"><kbd>⌘</kbd><kbd>-</kbd></span> for smaller.</li><li>Choose a keyboard in the <strong>Sound</strong> menu. Choose <strong>Preview Sound</strong> to hear it.</li></ul>
+<p>Close the window to quit. Your page is already saved.</p></div></section>
+<section class="sec" id="coming-from-clack"><h2>Coming from Clack</h2><div><p>Spillbook is the new name for Clack. The first time you open Spillbook, it copies your pages, titles and settings over. The originals stay where they were, and Clack still works.</p></div></section>
+<section class="sec" id="build-it-from-source"><h2>Build it from source</h2><div><p>You need the Xcode command line tools. If you don't have them, run <code>xcode-select --install</code> in Terminal.</p><div class="path"><span>Get the code</span>git clone https://github.com/varnaa/spillbook.git<br>cd spillbook<span>Build the app</span>scripts/build.sh<span>Run the tests</span>scripts/test.sh</div><p>The finished app is <code>build/Spillbook.app</code>. Drag it into Applications to keep it.</p></div></section>
+</div>
+<nav class="turn" aria-label="Previous and next page"><a href="welcome.html"><small>Previous</small>Welcome</a><a href="pages-and-titles.html"><small>Next</small>Pages and titles</a></nav></main></div>
+<footer><img src="assets/logo.svg" width="160" height="34" alt="Spillbook"><span>Free, under GPL-3.0</span>
+<a href="https://github.com/varnaa/spillbook">Source code</a><a href="https://github.com/varnaa/spillbook/issues">Report a problem</a><span>Made by <a href="https://houseofvarnaa.com">Varnaa</a></span></footer>
+<script src="assets/site.js"></script>
+</body></html>

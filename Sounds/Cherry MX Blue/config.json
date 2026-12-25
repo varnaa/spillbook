@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "name": "Cherry MX Blue",
+    "brand": "Cherry MX Blue",
+    "author": "tplai",
+    "supportsKeyUp": true,
+    "category": "keyboard"
+  },
+  "license": {
+    "type": "MIT",
+    "url": "https://github.com/tplai/kbsim/blob/master/LICENSE.md"
+  },
+  "sounds": {
+    "default": {
+      "down": [
+        "press_row1.wav",
+        "press_row2.wav",
+        "press_row3.wav",
+        "press_row4.wav"
+      ],
+      "up": [
+        "release.wav"
+      ]
+    },
+    "space": {
+      "down": [
+        "press_row4.wav"
+      ],
+      "up": [
+        "release.wav"
+      ]
+    },
+    "enter": {
+      "down": [
+        "press_row3.wav"
+      ],
+      "up": [
+        "release.wav"
+      ]
+    },
+    "backspace": {
+      "down": [
+        "press_row1.wav"
+      ],
+      "up": [
+        "release.wav"
+      ]
+    }
+  },
+  "writeroom": {
+    "sourceURL": "https://github.com/tplai/kbsim"
+  }
+}
