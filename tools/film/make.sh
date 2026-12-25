@@ -29,5 +29,5 @@ for film in demo demo-square walkthrough; do
     record "$film.ops.json" "$film"
     python3 "$tool/render.py" "$film"
 done
-ffmpeg -v error -y -i "$root/media/demo.mp4" -vf "fps=15,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -loop 0 "$root/media/demo.gif"
+ffmpeg -v error -y -i "$root/media/demo.mp4" -vf "fps=20,scale=1000:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" -loop 0 "$root/media/demo.gif"
 python3 "$tool/verify.py"

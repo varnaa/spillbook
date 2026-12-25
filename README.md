@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<p align="center">A Mac journal where every key makes a real keyboard sound that gets quieter as you type faster.</p>
+<p align="center">A writing app for Mac that clacks like a real keyboard.</p>
 
 <p align="center">
   <a href="https://github.com/varnaa/spillbook/releases/latest/download/Spillbook-1.6.dmg"><strong>Download for Mac</strong></a> |
@@ -15,7 +15,11 @@
   <a href="https://houseofvarnaa.com/spillbook/welcome.html">Read the docs</a>
 </p>
 
-![Typing in Spillbook](media/demo.gif)
+<p align="center">
+  <a href="https://houseofvarnaa.com/spillbook/#film"><img src="media/demo.gif" width="1000" alt="Typing in Spillbook. The keys speed up, then the same sentence is typed on eight keyboards in eight themes."></a>
+</p>
+
+<p align="center"><a href="https://houseofvarnaa.com/spillbook/#film"><strong>Play it with sound</strong></a></p>
 
 For writers with ADHD, AuDHD or autism, and anyone who thinks faster than a blank page allows.
 

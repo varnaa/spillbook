@@ -13,7 +13,7 @@ def wav(folder,file):
 def onset(x):
     """Sample index of the main hit: the steepest rise of the smoothed level."""
     e=np.convolve(np.pad(np.abs(x).max(1),(240,0)),np.ones(24)/24,'same'); return max(0,int(np.argmax(e[120:]-e[:-120]))+60-240)
-def mix(log,dur,lufs=-18.0):
+def mix(log,dur,peak=-1.5):
     n=int(round(dur*SR)); out=np.zeros((n+SR,2)); live=[]
     for s in sorted(log,key=lambda s:s['t']):
         x=wav(s['folder'],s['file']); on=onset(x)
@@ -29,18 +29,8 @@ def mix(log,dur,lufs=-18.0):
     for s in log:
         a,y,e=s.pop('_'); m=min(len(y),len(out)-a); out[a:a+m]+=(y*e[:,None])[:m]
     out=out[:n]; out[-int(.05*SR):]*=np.linspace(1,0,int(.05*SR))[:,None]
-    raw=out
-    g=4.0
-    for _ in range(8):
-        y=limit(raw*g,10**(-3/20)); l=measure(y)[0]
-        if abs(l-lufs)<.15: break
-        g*=10**((lufs-l)/20)
-    return y
-def limit(x,c):
-    a=np.abs(x).max(1); need=np.minimum(1,c/np.maximum(a,1e-9)); w=int(.002*SR)
-    k=np.lib.stride_tricks.sliding_window_view(np.pad(need,(w,w),constant_values=1),2*w+1).min(1)
-    k=np.convolve(np.pad(k,(w,w),mode='edge'),np.ones(2*w+1)/(2*w+1),'valid')
-    return x*k[:,None]
+    # One fixed gain for the whole film. A limiter would flatten the app's softer fast typing.
+    return out*10**(peak/20)/np.abs(out).max()
 def measure(y):
     r=subprocess.run(['ffmpeg','-hide_banner','-f','f32le','-ac','2','-ar',str(SR),'-i','-','-af','ebur128=peak=true','-f','null','-'],input=y.astype(np.float32).tobytes(),capture_output=True).stderr.decode()
     r=r[r.rindex('Summary'):]; return float(re.search(r'I:\s*(-?[\d.]+)',r)[1]),float(re.search(r'Peak:\s*(-?[\d.]+)',r)[1])
