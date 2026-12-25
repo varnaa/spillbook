@@ -10,25 +10,31 @@ private let scenePrompts = [
     "Describe a moment of relief without using the words calm, safe or happy.",
 ]
 
+private let smallWords: Set<String> = [
+    "the", "and", "that", "with", "this", "from", "have", "were", "will", "they", "their", "there", "then", "than",
+    "when", "what", "your", "into", "just", "about", "would", "could", "should", "been", "only", "also", "some", "more",
+    "very", "each", "such", "them", "was", "are", "for", "but", "not", "you", "his", "her", "its", "she", "him", "our",
+    "out",
+]
+
 extension Workspace {
-    func echoes(_ text: String) -> [(String, Int)] {
-        let ignored: Set<String> = [
-            "the", "and", "that", "with", "this", "from", "have", "were", "will", "they", "their", "there", "then",
-            "than", "when", "what", "your", "into", "just", "about", "would", "could", "should", "been", "only", "also",
-            "some", "more", "very", "each", "such", "them", "was", "are", "for", "but", "not", "you", "his", "her",
-            "its", "she", "him", "our", "out",
-        ]
+    // Words used more than once, most used first, leaving out the small words every text is full of.
+    func echoes(_ text: String) -> [(word: String, count: Int)] {
         let words = text.lowercased().components(separatedBy: CharacterSet.letters.inverted)
         var counts: [String: Int] = [:]
-        for word in words where word.count >= 3 && !ignored.contains(word) { counts[word, default: 0] += 1 }
-        return counts.filter { $0.value > 1 }.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
-            .map { ($0.key, $0.value) }
+        for word in words where word.count >= 3 && !smallWords.contains(word) { counts[word, default: 0] += 1 }
+        return counts.filter { $0.value > 1 }
+            .map { (word: $0.key, count: $0.value) }
+            .sorted { $0.count == $1.count ? $0.word < $1.word : $0.count > $1.count }
     }
 
+    // The number of words in each of the last eight sentences.
     func rhythm(_ text: String) -> [Int] {
         let sentences = text.components(separatedBy: CharacterSet(charactersIn: ".!?"))
-        return sentences.map { $0.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }.count }
-            .filter { $0 > 0 }.suffix(8).map { $0 }
+        let lengths = sentences.map { sentence in
+            sentence.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }.count
+        }
+        return lengths.filter { $0 > 0 }.suffix(8)
     }
 
     func capsuleDate(_ date: Date) -> String {
@@ -52,29 +58,31 @@ extension Workspace {
         }
     }
 
-    @objc func writingTool(_ item: NSMenuItem) {
-        switch item.title {
-        case "Scene Roulette":
-            showWritingSheet(item.title, message: scenePrompts.randomElement() ?? "", shuffle: true)
-        case "Echoes":
-            let lines = echoes(editor.string).prefix(20).map { "\($0.0)  ·  \($0.1)" }
-            showWritingSheet(
-                item.title,
-                message: lines.isEmpty ? "No repeated significant words yet." : lines.joined(separator: "\n"))
-        case "Rhythm":
-            let counts = rhythm(editor.string)
-            let lines = counts.map { "\($0)  " + String(repeating: "▰", count: min(40, $0)) }
-            showWritingSheet(item.title, message: lines.isEmpty ? "No sentences yet." : lines.joined(separator: "\n"))
-        case "Time Capsule":
-            window.makeFirstResponder(editor)
-            editor.insertText(capsuleDate(Date()), replacementRange: editor.selectedRange())
-        case "Read Aloud / Stop":
-            if speech.isSpeaking {
-                speech.stopSpeaking(at: .immediate)
-            } else if !editor.string.isEmpty {
-                speech.speak(AVSpeechUtterance(string: editor.string))
-            }
-        default: break
+    @objc func showScenePrompt() {
+        showWritingSheet("Scene Roulette", message: scenePrompts.randomElement()!, shuffle: true)
+    }
+
+    @objc func showEchoes() {
+        let lines = echoes(editor.string).prefix(20).map { "\($0.word)  ·  \($0.count)" }
+        showWritingSheet(
+            "Echoes", message: lines.isEmpty ? "No repeated significant words yet." : lines.joined(separator: "\n"))
+    }
+
+    @objc func showRhythm() {
+        let lines = rhythm(editor.string).map { "\($0)  " + String(repeating: "▰", count: min(40, $0)) }
+        showWritingSheet("Rhythm", message: lines.isEmpty ? "No sentences yet." : lines.joined(separator: "\n"))
+    }
+
+    @objc func insertTimeCapsule() {
+        window.makeFirstResponder(editor)
+        editor.insertText(capsuleDate(Date()), replacementRange: editor.selectedRange())
+    }
+
+    @objc func readAloudOrStop() {
+        if speech.isSpeaking {
+            speech.stopSpeaking(at: .immediate)
+        } else if !editor.string.isEmpty {
+            speech.speak(AVSpeechUtterance(string: editor.string))
         }
     }
 }

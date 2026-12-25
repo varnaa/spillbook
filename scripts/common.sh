@@ -17,10 +17,11 @@ compile() {
     rm "${slices[@]}"
 }
 
-# make_bundle APP creates an empty app bundle holding the property list and sounds.
+# make_bundle APP creates an empty app bundle holding the property list, sounds and planets.
 make_bundle() {
     rm -rf "$1"
     mkdir -p "$1/Contents/MacOS" "$1/Contents/Resources"
     cp Info.plist "$1/Contents/"
     cp -R Sounds "$1/Contents/Resources/Sounds"
+    cp -R Planets "$1/Contents/Resources/Planets"
 }

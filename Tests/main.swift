@@ -11,17 +11,29 @@ prefs = UserDefaults(suiteName: suite)!
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 
 testMigration()
-testUnreadableTitleIndex()
+testTitles()
+testTextEdits()
+testTypingDynamics()
 
 let workspace = Workspace(drafts: folder, indexURL: folder.appendingPathComponent("Page titles.json"))
 workspace.audio.isMuted = true
 app.delegate = workspace
 workspace.buildWorkspace()
 workspace.resize()
-workspace.testDelegateMethods()
-workspace.testWorkspace()
-precondition(!workspace.window.isVisible)
+workspace.testWindow()
+workspace.testPages()
+workspace.testEditor()
+workspace.testMenus()
+workspace.testSounds()
+workspace.testStyles()
+workspace.testHighlights()
+workspace.testWritingRoom()
+workspace.testPlanets()
+workspace.testStrayThoughts()
+workspace.testColourMeanings()
+test("no window was shown") { expect(!workspace.window.isVisible && !workspace.colourReader.isVisible) }
 
 prefs.removePersistentDomain(forName: suite)
 try? FileManager.default.removeItem(at: folder)
-exit(0)
+print(failures == 0 ? "All tests passed" : "\(failures) failed")
+exit(failures == 0 ? 0 : 1)

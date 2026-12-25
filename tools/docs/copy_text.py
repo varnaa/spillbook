@@ -2,27 +2,42 @@
 
 **name** is a menu name, [[⌘ N]] is keys to press, `x` is something typed, [text](page.html) is a link.
 """
-import html, json, pathlib, re
+import html
+import json
+import re
+from pathlib import Path
 
-COPY = json.loads((pathlib.Path(__file__).parent / "copy.json").read_text())
+COPY = json.loads((Path(__file__).parent / "copy.json").read_text())
 REPO = "https://github.com/varnaa/spillbook"
-PLACES = {"REPO": REPO, "ISSUES": REPO + "/issues", "NOTICES": REPO + "/blob/main/THIRD-PARTY-NOTICES.md"}
-SPOKEN = {"⌘": "Command", "⇧": "Shift", "⌃": "Control", "=": "equals", "-": "minus", "/": "slash", "⌫": "Backspace"}
+LINK_NAMES = {"REPO": REPO, "ISSUES": REPO + "/issues", "NOTICES": REPO + "/blob/main/THIRD-PARTY-NOTICES.md"}
+SPOKEN_KEYS = {
+    "⌘": "Command", "⇧": "Shift", "⌃": "Control", "⌥": "Option", "⌫": "Backspace",
+    "=": "equals", "-": "minus", "/": "slash",
+}
+ANY_MARK = re.compile(r"\[\[(.+?)\]\]|\*\*(.+?)\*\*|`(.+?)`|\[([^\]]+)\]\([^)]+\)")
 
 
-def keys(text):
-    spoken = " ".join(SPOKEN.get(k, k) for k in text.split())
-    return f'<span role="img" aria-label="{spoken}">' + "".join(f"<kbd>{k}</kbd>" for k in text.split()) + "</span>"
+def key_caps(shortcut):
+    """Draws each key of a shortcut such as "⇧ ⌘ S", with the key names for a screen reader."""
+    keys = shortcut.split()
+    spoken = " ".join(SPOKEN_KEYS.get(key, key) for key in keys)
+    return f'<span role="img" aria-label="{spoken}">' + "".join(f"<kbd>{key}</kbd>" for key in keys) + "</span>"
 
 
-def T(name):
+def link(match):
+    text, target = match.groups()
+    return f'<a href="{LINK_NAMES.get(target, target)}">{text}</a>'
+
+
+def words(name):
+    """One entry of copy.json as HTML."""
     text = html.escape(COPY[name], quote=False)
-    text = re.sub(r"\[\[(.+?)\]\]", lambda m: keys(m[1]), text)
-    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: f'<a href="{PLACES.get(m[2], m[2])}">{m[1]}</a>', text)
+    text = re.sub(r"\[\[(.+?)\]\]", lambda match: key_caps(match[1]), text)
+    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     return re.sub(r"`(.+?)`", r"<code>\1</code>", text)
 
 
-def plain(name):
+def plain_words(name):
     """The same words with no marks, for places that cannot hold HTML."""
-    return re.sub(r"\[\[(.+?)\]\]|\*\*(.+?)\*\*|`(.+?)`|\[([^\]]+)\]\([^)]+\)", lambda m: next(g for g in m.groups() if g), COPY[name])
+    return ANY_MARK.sub(lambda match: match[match.lastindex], COPY[name])

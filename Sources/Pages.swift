@@ -1,129 +1,112 @@
 import Cocoa
 
+// Each page is a file in the drafts folder. Its id is the name of the file.
 extension Workspace {
-    var draft: URL { drafts.appendingPathComponent(currentID) }
+    var currentID: String { prefs.string(forKey: Setting.openPage)! }
 
-    func loadTitles(at date: Date = Date()) {
-        titlesAreProtected = false
-        guard FileManager.default.fileExists(atPath: indexURL.path) else { return }
-        do {
-            titles = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: indexURL))
-        } catch {
-            setAsideUnreadableTitles(at: date)
-        }
+    // The saved id comes from a settings file. One that leads out of the drafts folder must never be opened or saved.
+    func isPageID(_ id: String) -> Bool {
+        id == (id as NSString).lastPathComponent && [".md", ".md.back"].contains(where: id.hasSuffix)
     }
 
-    // Keeps the damaged file for the writer. If it cannot be moved, nothing may be written over it.
-    private func setAsideUnreadableTitles(at date: Date) {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
-        let name = "Page titles (unreadable \(formatter.string(from: date))).json"
-        do {
-            try FileManager.default.moveItem(
-                at: indexURL, to: indexURL.deletingLastPathComponent().appendingPathComponent(name))
-        } catch {
-            titlesAreProtected = true
-            NSLog("Spillbook left an unreadable title index in place: %@", error.localizedDescription)
-        }
+    func startNewID() { prefs.set(UUID().uuidString + ".md", forKey: Setting.openPage) }
+
+    func file(ofPage id: String) -> URL { drafts.appendingPathComponent(id) }
+
+    // MARK: Moving between pages
+
+    // Finishes whatever is going on and saves the page. False when it could not be saved, and then it must stay open.
+    func leavePage() -> Bool {
+        cursorNote.dismiss()
+        speech.stopSpeaking(at: .immediate)
+        return savePage()
     }
 
-    func persistTitles() {
-        guard !titlesAreProtected else { return }
-        do { try JSONEncoder().encode(titles).write(to: indexURL, options: .atomic) } catch {
+    func openPage(_ id: String) {
+        guard leavePage() else { return }
+        do {
+            let text = try String(contentsOf: file(ofPage: id), encoding: .utf8)
+            prefs.set(id, forKey: Setting.openPage)
+            show(text)
+            refreshPages()
+            pickUpThread()
+            window.makeFirstResponder(editor)
+        } catch {
+            refreshPages()
             NSAlert(error: error).runModal()
         }
     }
 
-    var currentID: String { prefs.string(forKey: "draft")! }
-
-    func pageTitle(_ id: String) -> String {
-        guard let title = titles[id], !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return "Untitled"
-        }
-        return title
-    }
-
-    func refreshPages() {
-        let files =
-            (try? FileManager.default.contentsOfDirectory(
-                at: drafts, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
-        let sorted = files.filter { $0.pathExtension == "md" }.sorted {
-            $0.modificationDate > $1.modificationDate
-        }
-        pages.removeAllItems()
-        var counts = [String: Int]()
-        for url in sorted {
-            pages.addItem(withTitle: url.lastPathComponent)
-            let title = pageTitle(url.lastPathComponent)
-            counts[title, default: 0] += 1
-            let number = counts[title]!
-            pages.lastItem?.title = number == 1 ? title : "\(title) (\(number))"
-            pages.lastItem?.representedObject = url.lastPathComponent
-        }
-        if let item = pages.itemArray.first(where: { $0.representedObject as? String == currentID }) {
-            pages.select(item)
-        }
-        titleField.stringValue = titles[currentID] ?? ""
-    }
-
-    func controlTextDidChange(_ notification: Notification) {
-        guard notification.object as? NSTextField === titleField else { return }
-        titles[currentID] = titleField.stringValue
-        persistTitles()
-        if let item = pages.itemArray.first(where: { $0.representedObject as? String == currentID }) {
-            item.title = pageTitle(currentID)
-        }
-    }
-
-    @objc func renamePage() {
-        titles[currentID] =
-            titleField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? "Untitled" : titleField.stringValue
-        persistTitles()
+    @discardableResult func startPage(title: String, text: String) -> Bool {
+        guard leavePage() else { return false }
+        startNewID()
+        titles[currentID] = title
+        saveTitles()
+        show(text)
+        savePage()
         refreshPages()
+        threadCue.hide()
+        return true
     }
 
-    @objc func selectPage() {
-        speech.stopSpeaking(at: .immediate)
-        guard let id = pages.selectedItem?.representedObject as? String, id != currentID, backup() else { return }
-        guard let text = try? String(contentsOf: drafts.appendingPathComponent(id), encoding: .utf8) else {
-            refreshPages()
-            return
-        }
-        prefs.set(id, forKey: "draft")
+    func show(_ text: String) {
         editor.string = text
         editor.undoManager?.removeAllActions()
-        refreshPages()
+        editor.setSelectedRange(NSRange(location: text.utf16.count, length: 0))
         apply()
-        window.makeFirstResponder(editor)
     }
 
     @objc func newPage() {
-        speech.stopSpeaking(at: .immediate)
         setHeaderVisible(true)
-        guard backup() else { return }
-        freshID()
-        editor.string = ""
-        editor.undoManager?.removeAllActions()
-        titles[currentID] = "Untitled"
-        persistTitles()
-        backup()
-        refreshPages()
-        apply()
-        window.makeFirstResponder(titleField)
+        if startPage(title: "Untitled", text: "") { window.makeFirstResponder(titleField) }
     }
 
-    func freshID() { prefs.set(UUID().uuidString + ".md", forKey: "draft") }
+    @objc func selectPage() {
+        guard let id = pages.selectedItem?.representedObject as? String, id != currentID else { return }
+        openPage(id)
+    }
 
-    @discardableResult func backup() -> Bool {
+    // Newest first. Two pages with the same title are told apart by a number.
+    func refreshPages() {
+        pages.removeAllItems()
+        var uses: [String: Int] = [:]
+        for id in savedPages() {
+            let title = pageTitle(id)
+            uses[title, default: 0] += 1
+            let number = uses[title]!
+            pages.menu?.addItem(withTitle: number == 1 ? title : "\(title) (\(number))", action: nil, keyEquivalent: "")
+                .representedObject = id
+        }
+        pages.select(pagesItem(for: frontID))
+        titleField.stringValue = isOnBack ? "" : titles[currentID] ?? ""
+        titleField.isEditable = !isOnBack
+    }
+
+    private func savedPages() -> [String] {
+        let files =
+            (try? FileManager.default.contentsOfDirectory(
+                at: drafts, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        return files.filter { $0.pathExtension == "md" }
+            .map { (id: $0.lastPathComponent, changed: $0.modificationDate) }
+            .sorted { $0.changed > $1.changed }
+            .map(\.id)
+    }
+
+    private func pagesItem(for id: String) -> NSMenuItem? {
+        pages.itemArray.first { $0.representedObject as? String == id }
+    }
+
+    // MARK: Saving
+
+    @objc @discardableResult func savePage() -> Bool {
         do {
-            try editor.string.write(to: draft, atomically: true, encoding: .utf8)
-            failed = false
+            try editor.string.write(to: file(ofPage: currentID), atomically: true, encoding: .utf8)
+            hasWarnedAboutSaving = false
             return true
         } catch {
-            if !failed {
-                failed = true
+            // Pages save at every key, so a full disk would otherwise bring a warning for each one.
+            if !hasWarnedAboutSaving {
+                hasWarnedAboutSaving = true
                 NSAlert(error: error).runModal()
             }
             return false
@@ -132,28 +115,61 @@ extension Workspace {
 
     func textDidChange(_ notification: Notification) {
         if window.firstResponder === editor { setHeaderVisible(false) }
-        backup()
-        updateInitial()
+        savePage()
+        styleText()
         renderMarks()
         editor.centerLine()
+        sky.advance()
+        dimSkyBehindText()
     }
 
-    func replace(_ value: String, url: URL?) {
-        speech.stopSpeaking(at: .immediate)
-        guard backup() else { return }
-        freshID()
-        titles[currentID] = url?.deletingPathExtension().lastPathComponent ?? "Untitled"
-        persistTitles()
-        editor.string = value
-        editor.undoManager?.removeAllActions()
-        backup()
+    func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString: String?) -> Bool {
+        // There is no replacement when only the look of the text changes.
+        guard textView === editor, let replacementString else { return true }
+        let edit = TextEdit(text: editor.string, range: range, replacement: replacementString)
+        moveMarks(with: edit)
+        moveStyledParagraphs(with: edit)
+        followThread(with: edit)
+        return true
+    }
+
+    // MARK: Titles
+
+    func pageTitle(_ id: String) -> String {
+        guard let title = titles[id], !title.isBlank else { return "Untitled" }
+        return title
+    }
+
+    func controlTextDidChange(_ notification: Notification) {
+        guard notification.object as? NSTextField === titleField else { return }
+        titles[currentID] = titleField.stringValue
+        saveTitles()
+        pagesItem(for: currentID)?.title = pageTitle(currentID)
+    }
+
+    @objc func renamePage() {
+        guard !isOnBack else { return }
+        titles[currentID] = titleField.stringValue.isBlank ? "Untitled" : titleField.stringValue
+        saveTitles()
         refreshPages()
-        apply()
     }
 
-    func exportPage() {
+    // MARK: Import and export
+
+    @objc func importPage() {
+        let panel = NSOpenPanel()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            startPage(title: url.deletingPathExtension().lastPathComponent, text: text)
+        } catch {
+            NSAlert(error: error).runModal()
+        }
+    }
+
+    @objc func exportPage() {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = pageTitle(currentID).replacingOccurrences(of: "/", with: "-") + ".md"
+        panel.nameFieldStringValue = pageTitle(frontID).replacingOccurrences(of: "/", with: "-") + ".md"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try editor.string.write(to: url, atomically: true, encoding: .utf8) } catch {
             NSAlert(error: error).runModal()
@@ -165,4 +181,8 @@ extension URL {
     fileprivate var modificationDate: Date {
         (try? resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
     }
+}
+
+extension String {
+    var isBlank: Bool { trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 }

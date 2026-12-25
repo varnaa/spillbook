@@ -28,10 +28,11 @@ extension Workspace {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        backup() ? .terminateNow : .terminateCancel
+        cursorNote.dismiss()
+        return savePage() ? .terminateNow : .terminateCancel
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
-    func windowShouldClose(_ sender: NSWindow) -> Bool { backup() }
+    func windowShouldClose(_ sender: NSWindow) -> Bool { savePage() }
 }

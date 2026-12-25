@@ -3,16 +3,13 @@ import Cocoa
 extension Workspace {
     // Builds the window and opens the last page, without putting anything on screen.
     func buildWorkspace() {
-        prefs.register(defaults: [
-            "theme": 0, "size": 21, "center": true, "mouse": true, "volume": 50, "pack": packs[0],
-            "autoCapitalize": false,
-        ])
-        if prefs.string(forKey: "draft") == nil { freshID() }
-        audio.natural = !prefs.bool(forKey: "originalClicks")
-        buildMenus()
+        Setting.registerDefaults()
+        if !isPageID(prefs.string(forKey: Setting.openPage) ?? "") { startNewID() }
+        buildMenuBar()
         setUpWindow()
         setUpHeader()
         setUpEditor()
+        setUpThreadCue()
         openLastPage()
         watchInput()
     }
@@ -26,6 +23,9 @@ extension Workspace {
         window.title = "Spillbook"
         let root = NSView(frame: window.contentView!.bounds)
         window.contentView = root
+        sky.frame = root.bounds
+        sky.autoresizingMask = [.width, .height]
+        root.addSubview(sky)
         for view in [header, scroll] {
             view.translatesAutoresizingMaskIntoConstraints = false
             root.addSubview(view)
@@ -79,18 +79,7 @@ extension Workspace {
         editor.isContinuousSpellCheckingEnabled = false
         editor.isGrammarCheckingEnabled = false
         editor.isAutomaticSpellingCorrectionEnabled = true
-        editor.appendStyleMenus = { [weak self] menu in self?.appendStyleMenus(to: menu) }
-        editor.initialEnabled = { [weak self] in self?.initialEnabled ?? false }
-        editor.toggleInitial = { [weak self] in self?.toggleInitial() }
-        editor.insertBlock = { [weak self] block in
-            guard let self else { return }
-            let start = self.editor.selectedRange().location
-            self.editor.insertText(block, replacementRange: self.editor.selectedRange())
-            if block == "❝  Quote  ❞\n" {
-                self.editor.setSelectedRange(NSRange(location: start + 3, length: 5))
-            }
-            self.window.makeFirstResponder(self.editor)
-        }
+        editor.makeSlashMenu = { [weak self] in self?.makeSlashMenu() }
         editor.isAutomaticQuoteSubstitutionEnabled = false
         editor.isAutomaticDashSubstitutionEnabled = false
         editor.isVerticallyResizable = true
@@ -100,43 +89,60 @@ extension Workspace {
         editor.textContainer?.widthTracksTextView = true
         editor.delegate = self
         scroll.documentView = editor
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(dimSkyBehindText), name: NSView.boundsDidChangeNotification,
+            object: scroll.contentView)
         editor.addSubview(titleField)
         dividerField.alignment = .center
         dividerField.font = .systemFont(ofSize: 15)
         editor.addSubview(dividerField)
     }
 
+    private func setUpThreadCue() {
+        let root = window.contentView!
+        root.addSubview(threadCue)
+        NSLayoutConstraint.activate([
+            threadCue.centerXAnchor.constraint(equalTo: root.centerXAnchor),
+            threadCue.widthAnchor.constraint(lessThanOrEqualTo: root.widthAnchor, constant: -40),
+            threadCue.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -24),
+        ])
+    }
+
     private func openLastPage() {
+        loadTitles()
         do {
             try FileManager.default.createDirectory(at: drafts, withIntermediateDirectories: true)
-            if FileManager.default.fileExists(atPath: draft.path) {
-                editor.string = try String(contentsOf: draft, encoding: .utf8)
-            }
+            let last = file(ofPage: currentID)
+            let isSaved = FileManager.default.fileExists(atPath: last.path)
+            show(isSaved ? try String(contentsOf: last, encoding: .utf8) : "")
         } catch {
-            freshID()
+            // The page that cannot be read is left as it is, and writing goes on in a new one.
+            startNewID()
+            show("")
             NSAlert(error: error).runModal()
         }
-        loadTitles()
-        if !FileManager.default.fileExists(atPath: draft.path) { backup() }
+        // Saving an old page here would move it to the top of the list just for being opened.
+        if !FileManager.default.fileExists(atPath: file(ofPage: currentID).path) { savePage() }
         refreshPages()
-        editor.setSelectedRange(NSRange(location: (editor.string as NSString).length, length: 0))
-        apply()
+        pickUpThread()
     }
 
     private func watchInput() {
         window.acceptsMouseMovedEvents = true
-        monitor = NSEvent.addLocalMonitorForEvents(matching: [
+        inputMonitor = NSEvent.addLocalMonitorForEvents(matching: [
             .mouseMoved, .keyDown, .keyUp, .leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp,
         ]) { [weak self] event in
-            if let self, event.window === self.window {
-                if event.type == .mouseMoved {
-                    let point = self.header.convert(event.locationInWindow, from: nil)
-                    if self.header.bounds.contains(point) { self.setHeaderVisible(true) }
-                } else {
-                    self.audio.play(event)
-                }
-            }
+            if let self, event.window === self.window { self.react(to: event) }
             return event
         }
+    }
+
+    private func react(to event: NSEvent) {
+        guard event.type == .mouseMoved else {
+            audio.play(event)
+            return
+        }
+        let point = header.convert(event.locationInWindow, from: nil)
+        if header.bounds.contains(point) { setHeaderVisible(true) }
     }
 }

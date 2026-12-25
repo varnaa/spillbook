@@ -2,7 +2,7 @@
 
 **Logo:** A purple notebook tipped over, with planets spilling out of it. The two l's in the name tip over too.
 
-**Lines:** Spill your intrusive thoughts out. No pressure, no performance. When it gets loud, come back.
+**Lines:** Spill your intrusive thoughts out. Just dump your thoughts and move on. When it gets loud, come back.
 
 **What it is:** A neurodivergent-friendly sensory writing app for Mac. Never pitch it as a keyboard sound app.
 

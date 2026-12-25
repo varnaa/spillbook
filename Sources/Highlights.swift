@@ -1,102 +1,108 @@
 import Cocoa
 
+struct HighlightColour {
+    let name: String
+    let rgb: Int
+
+    var swatch: NSImage {
+        NSImage(size: NSSize(width: 18, height: 14), flipped: false) { rect in
+            NSColor(rgb: rgb).setFill()
+            NSBezierPath(roundedRect: rect.insetBy(dx: 1, dy: 2), xRadius: 3, yRadius: 3).fill()
+            return true
+        }
+    }
+}
+
+let highlightColours = [
+    HighlightColour(name: "Lagoon", rgb: 0x56C8DB), HighlightColour(name: "Rose", rgb: 0xF38FBA),
+    HighlightColour(name: "Honey", rgb: 0xFFCA46), HighlightColour(name: "Sage", rgb: 0x83C798),
+    HighlightColour(name: "Lavender", rgb: 0xB49AEC),
+]
+
+// One highlighted stretch of a page. It is saved as three numbers beside the page, so the text stays plain.
+struct Mark: Equatable {
+    let start: Int
+    let end: Int
+    let rgb: Int
+
+    var range: NSRange { NSRange(location: start, length: end - start) }
+    var saved: [Int] { [start, end, rgb] }
+
+    init(start: Int, end: Int, rgb: Int) {
+        self.start = start
+        self.end = end
+        self.rgb = rgb
+    }
+
+    init?(saved: [Int]) {
+        guard saved.count == 3, saved[0] >= 0, saved[1] > saved[0] else { return nil }
+        self.init(start: saved[0], end: saved[1], rgb: saved[2])
+    }
+
+    // What is left of the mark on either side of a range.
+    func outside(_ range: NSRange) -> [Mark] {
+        var rest: [Mark] = []
+        if start < range.location { rest.append(Mark(start: start, end: min(end, range.location), rgb: rgb)) }
+        if end > NSMaxRange(range) { rest.append(Mark(start: max(start, NSMaxRange(range)), end: end, rgb: rgb)) }
+        return rest
+    }
+}
+
 extension Workspace {
-    private var marksKey: String { "marks." + currentID }
-
-    var marks: [[Int]] {
-        get {
-            (prefs.array(forKey: marksKey) as? [[Int]] ?? []).filter { $0.count == 3 && $0[0] >= 0 && $0[1] > $0[0] }
-        }
-        set { prefs.set(newValue, forKey: marksKey) }
+    var marks: [Mark] {
+        get { marks(onPage: currentID) }
+        set { prefs.set(newValue.map(\.saved), forKey: Setting.marks(onPage: currentID)) }
     }
 
-    func addInkMenu(_ menu: NSMenu) {
-        let highlighter = NSMenu(title: "Highlighter")
-        menu.addItem(withTitle: "Highlighter", action: nil, keyEquivalent: "").submenu = highlighter
-        for (title, rgb) in [
-            ("Lagoon", 0x56C8DB), ("Rose", 0xF38FBA), ("Honey", 0xFFCA46), ("Sage", 0x83C798), ("Lavender", 0xB49AEC),
-            ("Remove Highlight", 0),
-        ] {
-            let item = highlighter.addItem(withTitle: title, action: #selector(highlight(_:)), keyEquivalent: "")
-            item.target = self
-            item.tag = rgb
-            if rgb != 0 {
-                item.image = NSImage(size: NSSize(width: 18, height: 14), flipped: false) { rect in
-                    color(rgb).setFill()
-                    NSBezierPath(roundedRect: rect.insetBy(dx: 1, dy: 2), xRadius: 3, yRadius: 3).fill()
-                    return true
-                }
-            }
-        }
-        let sound = NSMenu(title: "Typing Feel")
-        menu.addItem(withTitle: "Typing Feel", action: nil, keyEquivalent: "").submenu = sound
-        for name in ["Natural", "Original"] {
-            let item = sound.addItem(withTitle: name, action: #selector(typingFeel(_:)), keyEquivalent: "")
-            item.target = self
-            item.state = (name == "Natural") == audio.natural ? .on : .off
-        }
-    }
-
-    @objc private func typingFeel(_ item: NSMenuItem) {
-        audio.natural = item.title == "Natural"
-        prefs.set(!audio.natural, forKey: "originalClicks")
+    func marks(onPage id: String) -> [Mark] {
+        (prefs.array(forKey: Setting.marks(onPage: id)) as? [[Int]] ?? []).compactMap(Mark.init(saved:))
     }
 
     @objc func highlight(_ item: NSMenuItem) {
-        var range = editor.selectedRange()
-        let text = editor.string as NSString
-        if range.length == 0 {
-            guard range.location < text.length else { return }
-            range = text.paragraphRange(for: range)
-            while range.length > 0 && [10, 13].contains(text.character(at: NSMaxRange(range) - 1)) { range.length -= 1 }
-        }
-        guard range.length > 0 else { return }
-        var next = [[Int]]()
-        for mark in marks {
-            if mark[0] < range.location { next.append([mark[0], min(mark[1], range.location), mark[2]]) }
-            if mark[1] > NSMaxRange(range) { next.append([max(mark[0], NSMaxRange(range)), mark[1], mark[2]]) }
-        }
-        if item.tag != 0 { next.append([range.location, NSMaxRange(range), item.tag]) }
-        marks = next
+        guard let colour = item.representedObject as? HighlightColour, let range = rangeToHighlight else { return }
+        marks =
+            marks.flatMap { $0.outside(range) }
+            + [Mark(start: range.location, end: NSMaxRange(range), rgb: colour.rgb)]
+        finishHighlighting(range)
+    }
+
+    @objc func removeHighlight() {
+        guard let range = rangeToHighlight else { return }
+        marks = marks.flatMap { $0.outside(range) }
+        finishHighlighting(range)
+    }
+
+    private func finishHighlighting(_ range: NSRange) {
         renderMarks()
         editor.setSelectedRange(NSRange(location: NSMaxRange(range), length: 0))
     }
 
-    func shiftMarks(_ edit: NSRange, replacement: String) {
+    // The selected words, or the whole paragraph the cursor is in without its line break.
+    private var rangeToHighlight: NSRange? {
+        let selection = editor.selectedRange()
+        guard selection.length == 0 else { return selection }
+        let text = editor.string as NSString
+        var start = 0
+        var end = 0
+        text.getParagraphStart(&start, end: nil, contentsEnd: &end, for: selection)
+        return end > start ? NSRange(location: start, length: end - start) : nil
+    }
+
+    func moveMarks(with edit: TextEdit) {
         let old = marks
-        guard !old.isEmpty else { return }
-        let delta = replacement.utf16.count - edit.length
-        let start = edit.location
-        let end = NSMaxRange(edit)
-        var next = [[Int]]()
-        for mark in old {
-            let a = mark[0]
-            let b = mark[1]
-            let ink = mark[2]
-            if b <= start {
-                next.append(mark)
-            } else if a >= end {
-                next.append([a + delta, b + delta, ink])
-            } else if a < start && b > end {
-                next.append([a, b + delta, ink])
-            } else if a < start {
-                next.append([a, start, ink])
-            } else if b > end {
-                next.append([end + delta, b + delta, ink])
-            }
-        }
-        if next != old { marks = next }
+        let moved = old.compactMap { edit.moved($0) }
+        if moved != old { marks = moved }
     }
 
     func renderMarks() {
         guard let layout = editor.layoutManager else { return }
         let length = editor.string.utf16.count
         layout.removeTemporaryAttribute(.backgroundColor, forCharacterRange: NSRange(location: 0, length: length))
-        let opacity: CGFloat = editor.backgroundColor.brightnessComponent < 0.5 ? 0.26 : 0.44
-        for mark in marks where mark[1] <= length {
+        let opacity: CGFloat = theme.paper.isDark ? 0.26 : 0.44
+        for mark in marks where mark.end <= length {
             layout.addTemporaryAttribute(
-                .backgroundColor, value: color(mark[2]).withAlphaComponent(opacity),
-                forCharacterRange: NSRange(location: mark[0], length: mark[1] - mark[0]))
+                .backgroundColor, value: NSColor(rgb: mark.rgb).withAlphaComponent(opacity),
+                forCharacterRange: mark.range)
         }
     }
 }

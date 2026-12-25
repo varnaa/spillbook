@@ -10,21 +10,33 @@
 <p align="center">A neurodivergent-friendly sensory writing app for Mac.</p>
 
 <p align="center">
-  <a href="https://github.com/varnaa/spillbook/releases/latest/download/Spillbook-1.0.dmg"><strong>Download for Mac</strong></a> |
+  <a href="https://github.com/varnaa/spillbook/releases/latest/download/Spillbook.dmg"><strong>Download for Mac</strong></a> |
   <a href="https://houseofvarnaa.com/spillbook/">Website</a> |
   <a href="https://houseofvarnaa.com/spillbook/welcome.html">Read the help</a>
 </p>
 
-https://github.com/user-attachments/assets/f70cb903-9f94-4571-8a9c-d05212ef3c4c
+https://github.com/user-attachments/assets/cea44cac-8aaf-4e98-99d2-1e77f3cb967d
 
 Just dump your thoughts and move on. It has sounds, colours, and paper to make writing feel good.
 
 ## What it does
 
 - There is nothing to measure. Just spill your thoughts and close it.
-- The `/` menu holds 49 things: quotes, rules, highlighters, fonts, ornaments, paper textures and big first letters.
-- Eight themes. Fifteen keyboards that soften when you type fast.
+- The `/` menu holds 74 things: planets, quotes, rules, highlighters, fonts, ornaments, paper textures and big first letters.
+- Eight themes and nine planet themes. Fifteen keyboards that soften when you type fast.
+- An unrelated thought turns up. Put it in the pocket and carry on with your sentence.
+- Every page has a blank back. Turn it over to write the messy version.
 - Five tools for when you are stuck: prompts, repeated words, sentence lengths, date and time, reading aloud.
+
+Nine planets:
+
+![The nine planet themes, one after another.](media/planets.gif)
+
+Pocket, the back of the page, a note to yourself, and named colours:
+
+![Four ways to keep a stray thought.](media/notes.gif)
+
+The `/` menu:
 
 ![The / menu opening and changing a page.](media/slash-menu.gif)
 

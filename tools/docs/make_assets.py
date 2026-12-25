@@ -4,50 +4,58 @@ Needs ffmpeg and cwebp. Run from anywhere: python3 tools/docs/make_assets.py
 Each keyboard becomes one small script holding its recordings, so the site
 also works when it is opened straight from a folder.
 """
-import base64, json, pathlib, re, subprocess
+import base64
+import json
+import subprocess
+from pathlib import Path
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-ASSETS = ROOT / "docs" / "assets"
+from slash_items import slug
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSETS = ROOT / "docs/assets"
+CREDITS = """\
+Fourteen packs: recordings, by Thomas Lai (kbsim, MIT) except Cherry KC 1000 (OpenGameArt, CC0).
+Terminal: keyclick generated from the DEC VT220 manual, by Hog Bay Software (MIT).
+Converted to mp3 for this website.
+
+"""
 
 
-def slug(name):
-    return re.sub(r"[^a-z0-9]+", "-", name.lower())
+def mp3_as_base64(recording):
+    command = ["ffmpeg", "-v", "error", "-i", str(recording), "-ac", "1", "-ar", "44100",
+               "-b:a", "96k", "-f", "mp3", "-"]
+    return base64.b64encode(subprocess.run(command, capture_output=True, check=True).stdout).decode()
 
 
-def mp3(path):
-    out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "44100",
-                          "-b:a", "96k", "-f", "mp3", "-"], capture_output=True, check=True).stdout
-    return base64.b64encode(out).decode()
+def keyboard_script(folder):
+    """A script that adds one keyboard's recordings to window.SPILL_PACKS, where site.js looks for them."""
+    events = json.loads((folder / "config.json").read_text())["sounds"]
+    files = sorted({file for phases in events.values() for names in phases.values() for file in names})
+    pack = {"events": events, "files": {file: mp3_as_base64(folder / file) for file in files}}
+    packed = json.dumps(pack, separators=(",", ":"))
+    return f"(window.SPILL_PACKS=window.SPILL_PACKS||{{}})[{json.dumps(folder.name)}]={packed};"
 
 
-def sounds():
-    folder = ASSETS / "sounds"
-    folder.mkdir(parents=True, exist_ok=True)
+def make_sounds():
+    out = ASSETS / "sounds"
+    out.mkdir(parents=True, exist_ok=True)
     for config in sorted((ROOT / "Sounds").glob("*/config.json")):
-        name = config.parent.name
-        if name == "Mouse":
-            continue
-        events = json.loads(config.read_text())["sounds"]
-        files = sorted({f for phases in events.values() for names in phases.values() for f in names})
-        pack = {"events": events, "files": {f: mp3(config.parent / f) for f in files}}
-        (folder / f"{slug(name)}.js").write_text(
-            f"(window.SPILL_PACKS=window.SPILL_PACKS||{{}})[{json.dumps(name)}]={json.dumps(pack, separators=(',', ':'))};")
+        keyboard = config.parent
+        if keyboard.name != "Mouse":
+            (out / f"{slug(keyboard.name)}.js").write_text(keyboard_script(keyboard))
     notices = (ROOT / "THIRD-PARTY-NOTICES.md").read_text()
     licence = notices[notices.index("## MIT licence (kbsim"):]
-    (folder / "CREDITS.txt").write_text(
-        "Fourteen packs: recordings, by Thomas Lai (kbsim, MIT) except Cherry KC 1000 (OpenGameArt, CC0).\n"
-        "Terminal: keyclick generated from the DEC VT220 manual, by Hog Bay Software (MIT).\n"
-        "Converted to mp3 for this website.\n\n" + licence)
+    (out / "CREDITS.txt").write_text(CREDITS + licence)
 
 
-def pictures():
-    folder = ASSETS / "img"
-    folder.mkdir(parents=True, exist_ok=True)
-    for png in sorted((ROOT / "media" / "screens").glob("*.png")):
-        subprocess.run(["cwebp", "-quiet", "-q", "86", "-resize", "1800", "0", str(png),
-                        "-o", str(folder / f"{png.stem}.webp")], check=True)
+def make_pictures():
+    out = ASSETS / "img"
+    out.mkdir(parents=True, exist_ok=True)
+    for screen in sorted((ROOT / "media/screens").glob("*.png")):
+        subprocess.run(["cwebp", "-quiet", "-q", "86", "-resize", "1800", "0", str(screen),
+                        "-o", str(out / f"{screen.stem}.webp")], check=True)
 
 
 if __name__ == "__main__":
-    sounds()
-    pictures()
+    make_sounds()
+    make_pictures()

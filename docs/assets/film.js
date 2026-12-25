@@ -1,31 +1,68 @@
-// The films always play with sound. They start by themselves when the browser allows it;
-// when it does not, the first click or key press on the page starts them.
+// Plays the films and clips on every page.
 (() => {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // The small silent clips play while they are in view.
-  const clips = new IntersectionObserver(all => all.forEach(({ target, isIntersecting }) => {
-    target.near = isIntersecting;
-    if (isIntersecting && !calm) target.play().catch(() => {}); else target.pause();
-  }), { threshold: 0.35 });
-  document.querySelectorAll('[data-clip], [data-show]').forEach(clip => { clip.controls = calm; clips.observe(clip); });
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.querySelectorAll('.player').forEach(player => {
-    const film = player.querySelector('video'), button = player.querySelector('button');
-    let near = false, begun = false, leftView = false;
-    film.controls = false; button.hidden = false;
-    const play = () => film.play().catch(() => {});
-    film.addEventListener('playing', () => { begun = true; film.controls = true; button.hidden = true; });
-    film.addEventListener('ended', () => { if (document.fullscreenElement) document.exitFullscreen(); film.controls = false; button.hidden = false; button.textContent = 'Play again'; });
-    film.addEventListener('error', () => { film.controls = true; button.hidden = true; }, true);
-    button.addEventListener('click', play);
-    for (const kind of ['click', 'keydown']) document.addEventListener(kind, e => {
-      if (!begun && near && !calm && !e.target.closest('a, button, input, textarea')) play();
+  // Browsers refuse to play until the reader has clicked or typed. That is expected, not an error:
+  // the Play button stays on screen and the next click or key press tries again.
+  const tryToPlay = video => video.play().catch(() => {});
+
+  // The small silent clips play while they are in view.
+  const clipsInView = new IntersectionObserver(entries => {
+    for (const { target: clip, isIntersecting } of entries) {
+      clip.near = isIntersecting; // the front page reads this when one clip follows another
+      if (isIntersecting && !reducedMotion) tryToPlay(clip);
+      else clip.pause();
+    }
+  }, { threshold: 0.35 });
+  for (const clip of document.querySelectorAll('[data-clip], [data-show]')) {
+    clip.controls = reducedMotion;
+    clipsInView.observe(clip);
+  }
+
+  // The films play with sound. They start by themselves when the browser allows it;
+  // when it does not, the first click or key press on the page starts them.
+  function setUpPlayer(player) {
+    const film = player.querySelector('video');
+    const button = player.querySelector('button');
+    let inView = false;
+    let begun = false;
+    let pausedByScrolling = false;
+
+    const showButton = show => {
+      button.hidden = !show;
+      film.controls = !show;
+    };
+    const playOnFirstUse = event => {
+      const usesSomethingElse = event.target.closest('a, button, input, textarea');
+      if (!begun && inView && !reducedMotion && !usesSomethingElse) tryToPlay(film);
+    };
+
+    showButton(true);
+    button.addEventListener('click', () => tryToPlay(film));
+    document.addEventListener('click', playOnFirstUse);
+    document.addEventListener('keydown', playOnFirstUse);
+    film.addEventListener('playing', () => {
+      begun = true;
+      showButton(false);
     });
-    new IntersectionObserver(([view]) => {
-      near = view.isIntersecting;
+    film.addEventListener('ended', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      button.textContent = 'Play again';
+      showButton(true);
+    });
+    // The error comes from the <source> inside the video and does not bubble, so catch it on the way down.
+    film.addEventListener('error', () => showButton(false), true);
+
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
       if (document.fullscreenElement) return;
-      if (!near) { leftView = !film.paused; film.pause(); }
-      else if (leftView || (!begun && !calm)) play();
+      if (!inView) {
+        pausedByScrolling = !film.paused;
+        film.pause();
+      } else if (pausedByScrolling || (!begun && !reducedMotion)) {
+        tryToPlay(film);
+      }
     }, { threshold: 0.3 }).observe(film);
-  });
+  }
+  document.querySelectorAll('.player').forEach(setUpPlayer);
 })();

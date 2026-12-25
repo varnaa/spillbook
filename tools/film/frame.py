@@ -1,13 +1,56 @@
-"""Window finish: colour the three window buttons, round the corners, add a hairline edge."""
-from PIL import Image,ImageDraw,ImageChops
-def lights(im,s):
-    k=4; r=int(6*s*k)
-    for cx,c in zip(CX,((255,95,87),(254,188,46),(40,200,64))):
-        d=Image.new('L',(int(16*s*k),)*2,0); m=d.width//2; ImageDraw.Draw(d).ellipse((m-r,m-r,m+r,m+r),fill=255)
-        d=d.resize((int(16*s),)*2,Image.LANCZOS); im.paste(c,(round(cx*s)-d.width//2,round(CY*s)-d.height//2),d)
-CX=(15.95,35.95,55.95); CY=13.95
-def mask(w,h,r):
-    k=4; tile=Image.new('L',(r*2*k,r*2*k),0); ImageDraw.Draw(tile).ellipse((0,0,r*2*k-1,r*2*k-1),fill=255); tile=tile.resize((r*2,r*2),Image.LANCZOS)
-    m=Image.new('L',(w,h),255)
-    for x,y in((0,0),(1,0),(0,1),(1,1)): m.paste(tile.crop((x*r,y*r,x*r+r,y*r+r)),(x*(w-r),y*(h-r)))
-    return m
+"""Finishing touches the window pictures share: coloured window buttons, round corners, shadows."""
+from PIL import Image, ImageDraw, ImageFilter
+
+# Where macOS puts the close, minimise and zoom buttons, in points from the window's top left.
+BUTTON_CENTRES = (15.95, 35.95, 55.95)
+BUTTON_ROW = 13.95
+BUTTON_RADIUS = 6
+BUTTON_BOX = 16
+BUTTON_COLOURS = ((255, 95, 87), (254, 188, 46), (40, 200, 64))
+# Circles are drawn this many times too large and scaled down, which smooths their edges.
+SMOOTHING = 4
+SHEET_GREY = (246, 246, 246, 255)
+
+
+def colour_window_buttons(picture, scale):
+    """A window that is never shown has grey buttons. Paints them as they look on an active window."""
+    box, radius = int(BUTTON_BOX * scale * SMOOTHING), int(BUTTON_RADIUS * scale * SMOOTHING)
+    middle = box // 2
+    dot = Image.new("L", (box, box), 0)
+    ImageDraw.Draw(dot).ellipse((middle - radius, middle - radius, middle + radius, middle + radius), fill=255)
+    dot = dot.resize((int(BUTTON_BOX * scale),) * 2, Image.LANCZOS)
+    top = round(BUTTON_ROW * scale) - dot.height // 2
+    for centre, colour in zip(BUTTON_CENTRES, BUTTON_COLOURS):
+        picture.paste(colour, (round(centre * scale) - dot.width // 2, top), dot)
+
+
+def rounded_mask(width, height, radius):
+    side = radius * 2
+    circle = Image.new("L", (side * SMOOTHING, side * SMOOTHING), 0)
+    ImageDraw.Draw(circle).ellipse((0, 0, side * SMOOTHING - 1, side * SMOOTHING - 1), fill=255)
+    circle = circle.resize((side, side), Image.LANCZOS)
+    mask = Image.new("L", (width, height), 255)
+    for right in (0, 1):
+        for bottom in (0, 1):
+            corner = circle.crop((right * radius, bottom * radius, (right + 1) * radius, (bottom + 1) * radius))
+            mask.paste(corner, (right * (width - radius), bottom * (height - radius)))
+    return mask
+
+
+def cast_shadow(canvas, position, size, radius, drop, blur, strength=1.0):
+    """Darkens the canvas under a rounded picture that is about to be pasted at position."""
+    x, y = position
+    shade = Image.new("L", canvas.size, 0)
+    shade.paste(rounded_mask(*size, radius), (x, y + drop))
+    shade = shade.filter(ImageFilter.GaussianBlur(blur)).point(lambda level: int(level * strength))
+    canvas.paste((0, 0, 0), mask=shade)
+
+
+def open_sheet(path):
+    """A dialog the app drew. Its own backing is clear in the recording, so this puts the light one behind it."""
+    sheet = Image.open(path).convert("RGBA")
+    return Image.alpha_composite(Image.new("RGBA", sheet.size, SHEET_GREY), sheet).convert("RGB")
+
+
+def dimmed(picture):
+    return Image.blend(picture, Image.new("RGB", picture.size, (0, 0, 0)), 0.25)

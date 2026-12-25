@@ -14,5 +14,6 @@ You need a Mac with Apple's command line tools (`xcode-select --install`). There
 - App code is in `Sources/`, one file per job. Tests are in `Tests/`.
 - Format with `swift format format -i -r Sources Tests`.
 - To try the app without touching your own pages, set `SPILLBOOK_DATA_DIR` to an empty folder.
-- A change comes with a test. Run the tests before you open a pull request.
+- A change comes with a test. Each test in `Tests/` starts from its own new page and checks one behaviour. Run them before you open a pull request.
+- Saved settings are named in `Sources/Settings.swift`. Renaming one, or moving a theme in its list, loses what people have already chosen.
 - A new sound needs a licence that allows sharing. Add it to `THIRD-PARTY-NOTICES.md`.

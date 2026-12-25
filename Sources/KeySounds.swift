@@ -1,164 +1,171 @@
 import AVFoundation
 import AppKit
 
+enum MouseTone: String, CaseIterable {
+    case classic = "Classic"
+    case soft = "Soft"
+    case deep = "Deep"
+
+    var rate: Float {
+        switch self {
+        case .classic: return 1
+        case .soft: return 1.15
+        case .deep: return 0.75
+        }
+    }
+
+    var gain: Float {
+        switch self {
+        case .classic: return 1
+        case .soft: return 0.55
+        case .deep: return 0.9
+        }
+    }
+}
+
+// Plays a recording for each key and mouse button.
 final class KeySounds {
-    var natural = true
-    private var dynamics = TypingDynamics()
-    private var lastSample: ObjectIdentifier?
-    private var ringing: [AVAudioPlayer] = []
-    var pack = "Office Keyboard"
+    var pack = packs[0]
     var volume: Float = 0.5
+    // Softer at speed and slightly different at every key, as on a real keyboard.
+    var isNatural = true
+    // For days when every key is too much: letters are silent, the end of a sentence and a new line still sound.
+    var onlyStops = false
+    var mouseClicks = true
+    var mouseTone = MouseTone.classic
+    var mouseLevel: Float = 1
+    var distinctBackspace = true
+    // Nil when the backspace key belongs to the same keyboard as the others.
+    var backspacePack: String?
+    var backspaceLevel: Float = 1
     // Set by the tests, so a run plays every recording without being heard.
     var isMuted = false
-    var mouse = true
-    var distinctBackspace = true
-    var mouseStyle = "Classic"
-    var backspacePack = "Follow Keyboard"
-    var mouseLevel: Float = 1
-    var backspaceLevel: Float = 1
-    private struct Config: Decodable {
-        let sounds: [String: [String: [String]]]
-    }
-    private var clips: [String: [String: [String: [AVAudioPlayer]]]] = [:]
-    private var nextPlayer: [ObjectIdentifier: Int] = [:]
 
-    init() {
-        guard let root = Bundle.main.resourceURL?.appendingPathComponent("Sounds"),
-            let folders = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
-        else { return }
-        for folder in folders {
-            guard let data = try? Data(contentsOf: folder.appendingPathComponent("config.json")),
-                let config = try? JSONDecoder().decode(Config.self, from: data)
-            else { continue }
-            var sounds: [String: [String: [AVAudioPlayer]]] = [:]
-            for (key, phases) in config.sounds {
-                for (phase, files) in phases {
-                    sounds[key, default: [:]][phase] = files.compactMap { file in
-                        guard let player = try? AVAudioPlayer(contentsOf: folder.appendingPathComponent(file)) else {
-                            return nil
-                        }
-                        player.enableRate = true
-                        player.prepareToPlay()
-                        let pool =
-                            [player]
-                            + (0..<3).compactMap { _ -> AVAudioPlayer? in
-                                guard let copy = try? AVAudioPlayer(contentsOf: folder.appendingPathComponent(file))
-                                else { return nil }
-                                copy.enableRate = true
-                                copy.prepareToPlay()
-                                return copy
-                            }
-                        pools[ObjectIdentifier(player)] = pool
-                        return player
-                    }
-                }
-            }
-            clips[folder.lastPathComponent] = sounds
-        }
-    }
-
-    @discardableResult func play(_ event: NSEvent) -> Bool {
+    private struct Sound {
         var folder: String
+        var key: String
+        var phase: String
         var gain: Float = 1
         var rate: Float = 1
-        let key: String
-        let phase: String
+    }
+
+    private let library = SoundLibrary(root: Bundle.main.resourceURL!.appendingPathComponent("Sounds"))
+    private var dynamics = TypingDynamics()
+    private var lastRecording: Recording?
+    private var ringing: [AVAudioPlayer] = []
+
+    @discardableResult func play(_ event: NSEvent) -> Bool {
         switch event.type {
-        case .keyDown, .keyUp:
-            if natural {
-                let down = event.type == .keyDown
-                gain *= dynamics.gain(at: event.timestamp, down: down, repeated: down && event.isARepeat)
-                guard gain > 0 else { return false }
-                gain *= Float.random(in: 0.90...1.0)
-                rate = 1 + (Float(event.keyCode % 11) - 5) * 0.004 + Float.random(in: -0.012...0.012)
-                if down {
-                    ringing.removeAll { !$0.isPlaying }
-                    for tail in ringing {
-                        tail.setVolume(tail.volume * 0.35, fadeDuration: 0.035)
-                    }
-                }
-            }
-            folder = pack
-            phase = event.type == .keyDown ? "down" : "up"
-            switch event.keyCode {
-            case 49: key = "space"
-            case 36, 76: key = "enter"
-            case 51, 117:
-                key = distinctBackspace ? "backspace" : "default"
-                if distinctBackspace {
-                    if backspacePack != "Follow Keyboard" { folder = backspacePack }
-                    gain *= backspaceLevel
-                }
-            default: key = "default"
-            }
-        case .leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp:
-            guard mouse else { return false }
-            folder = "Mouse"
-            gain = mouseLevel
-            switch mouseStyle {
-            case "Soft":
-                rate = 1.15
-                gain *= 0.55
-            case "Deep":
-                rate = 0.75
-                gain *= 0.9
-            default: break
-            }
-            key = (event.type == .leftMouseDown || event.type == .leftMouseUp) ? "left" : "right"
-            phase = (event.type == .leftMouseDown || event.type == .rightMouseDown) ? "down" : "up"
+        case .keyDown, .keyUp: return playKey(event)
+        case .leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp: return playMouse(event)
         default: return false
         }
-        guard let sounds = clips[folder],
-            let players =
-                (sounds[key] ?? sounds["del"].flatMap { _ in key == "backspace" ? sounds["del"] : nil }
-                ?? sounds["default"])?[phase],
-            !players.isEmpty
-        else { return false }
-        let adaptive = natural && folder != "Mouse"
-        let choices = adaptive && players.count > 1 ? players.filter { ObjectIdentifier($0) != lastSample } : players
-        guard let first = choices.randomElement() else { return false }
-        // Each recording has a small pool so rapid input can overlap.
-        let id = ObjectIdentifier(first)
-        let pool = pools[id] ?? [first]
-        let index = nextPlayer[id, default: 0] % pool.count
-        nextPlayer[id] = index + 1
-        let player = pool[index]
-        if adaptive {
-            lastSample = id
-            ringing.removeAll { !$0.isPlaying || $0 === player }
+    }
+
+    private func playMouse(_ event: NSEvent) -> Bool {
+        guard mouseClicks else { return false }
+        let isLeft = event.type == .leftMouseDown || event.type == .leftMouseUp
+        let isDown = event.type == .leftMouseDown || event.type == .rightMouseDown
+        let sound = Sound(
+            folder: "Mouse", key: isLeft ? "left" : "right", phase: isDown ? "down" : "up",
+            gain: mouseLevel * mouseTone.gain, rate: mouseTone.rate)
+        let recordings = library.recordings(folder: sound.folder, key: sound.key, phase: sound.phase)
+        guard let player = recordings.randomElement()?.nextPlayer() else { return false }
+        return start(player, sound)
+    }
+
+    private func playKey(_ event: NSEvent) -> Bool {
+        if onlyStops && !isStop(event) { return false }
+        var sound = sound(for: event)
+        if isNatural {
+            let isDown = event.type == .keyDown
+            let level = dynamics.gain(at: event.timestamp, down: isDown, repeated: isDown && event.isARepeat)
+            guard level > 0 else { return false }
+            sound.gain *= level * Float.random(in: 0.90...1.0)
+            sound.rate = 1 + (Float(event.keyCode % 11) - 5) * 0.004 + Float.random(in: -0.012...0.012)
+            if isDown { softenRinging() }
+        }
+        var recordings = library.recordings(folder: sound.folder, key: sound.key, phase: sound.phase)
+        // The same recording twice in a row sounds like a machine.
+        if isNatural && recordings.count > 1 { recordings.removeAll { $0 === lastRecording } }
+        guard let recording = recordings.randomElement() else { return false }
+        let player = recording.nextPlayer()
+        if isNatural {
+            lastRecording = recording
+            ringing.removeAll { $0 === player }
             ringing.append(player)
         }
+        return start(player, sound)
+    }
+
+    private func sound(for event: NSEvent) -> Sound {
+        var sound = Sound(folder: pack, key: "default", phase: event.type == .keyDown ? "down" : "up")
+        switch event.keyCode {
+        case KeyCode.space: sound.key = "space"
+        case KeyCode.returnKey, KeyCode.enter: sound.key = "enter"
+        case KeyCode.backspace, KeyCode.forwardDelete:
+            guard distinctBackspace else { break }
+            sound.key = "backspace"
+            sound.folder = backspacePack ?? pack
+            sound.gain = backspaceLevel
+        default: break
+        }
+        return sound
+    }
+
+    // A new key hides the tail of the one before it.
+    private func softenRinging() {
+        ringing.removeAll { !$0.isPlaying }
+        for player in ringing { player.setVolume(player.volume * 0.35, fadeDuration: 0.035) }
+    }
+
+    private func start(_ player: AVAudioPlayer, _ sound: Sound) -> Bool {
         player.stop()
         player.currentTime = 0
-        player.rate = rate
-        player.volume = isMuted ? 0 : min(1, max(0, volume * gain))
+        player.rate = sound.rate
+        player.volume = isMuted ? 0 : min(1, max(0, volume * sound.gain))
         return player.play()
     }
 
+    private func isStop(_ event: NSEvent) -> Bool {
+        [KeyCode.returnKey, KeyCode.enter].contains(event.keyCode)
+            || [".", "!", "?"].contains(event.characters)
+    }
+
+    // A letter, a space, a backspace and Return, then a click.
     func preview() {
-        for (i, code) in [UInt16(0), 49, 51, 36].enumerated() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.18) { [weak self] in
-                if let event = NSEvent.keyEvent(
+        let keys = [KeyCode.a, KeyCode.space, KeyCode.backspace, KeyCode.returnKey]
+        for (index, code) in keys.enumerated() {
+            playLater(after: Double(index) * 0.18) {
+                NSEvent.keyEvent(
                     with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                     windowNumber: 0, context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false,
                     keyCode: code)
-                {
-                    self?.play(event)
-                }
             }
         }
-        if mouse {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
-                for type: NSEvent.EventType in [.leftMouseDown, .leftMouseUp] {
-                    if let event = NSEvent.mouseEvent(
-                        with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                        windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
-                    {
-                        self?.play(event)
-                    }
-                }
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            playLater(after: 0.8) {
+                NSEvent.mouseEvent(
+                    with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
             }
         }
     }
-    private var pools: [ObjectIdentifier: [AVAudioPlayer]] = [:]
+
+    // The event is made when it is played, because the time between keys sets how loud they are.
+    private func playLater(after delay: TimeInterval, _ makeEvent: @escaping () -> NSEvent?) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            if let event = makeEvent() { self?.play(event) }
+        }
+    }
+}
+
+// Where the keys are on a Mac keyboard, whatever is printed on them.
+private enum KeyCode {
+    static let a: UInt16 = 0
+    static let returnKey: UInt16 = 36
+    static let space: UInt16 = 49
+    static let backspace: UInt16 = 51
+    static let enter: UInt16 = 76
+    static let forwardDelete: UInt16 = 117
 }

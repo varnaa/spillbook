@@ -1,106 +1,42 @@
 import Cocoa
 
-class Editor: NSTextView {
-    var paperTexture = "None" {
+final class Editor: NSTextView {
+    var makeSlashMenu: (() -> NSMenu?)?
+
+    var paperTexture = PaperTexture.none {
         didSet {
-            if paperTexture != oldValue {
-                paperTile = nil
-                needsDisplay = true
-            }
+            guard paperTexture != oldValue else { return }
+            paperTile = paperTexture.makeTile()
+            needsDisplay = true
         }
     }
     private var paperTile: NSColor?
 
-    private func texturePattern() -> NSColor {
-        if let paperTile { return paperTile }
-        let image = NSImage(size: NSSize(width: 128, height: 128))
-        image.lockFocus()
-        var seed = 47
-        func randomUnit() -> CGFloat {
-            seed = (seed * 48271) % 2_147_483_647
-            return CGFloat(seed % 1000) / 1000
-        }
-        let strength: CGFloat = paperTexture == "Linen" ? 0.032 : (paperTexture == "Faded Stationery" ? 0.035 : 0.065)
-        NSColor.brown.withAlphaComponent(strength).setFill()
-        if paperTexture == "Linen" {
-            for n in stride(from: 0, to: 128, by: 4) {
-                NSRect(x: n, y: 0, width: 1, height: 128).fill()
-                NSRect(x: 0, y: n, width: 128, height: 1).fill()
-            }
-        } else {
-            let count = paperTexture == "Parchment" ? 650 : paperTexture == "Aged Ivory" ? 350 : 180
-            for _ in 0..<count {
-                let x = randomUnit() * 125
-                let y = randomUnit() * 125
-                let width: CGFloat = paperTexture == "Parchment" ? 2 + randomUnit() * 3 : 1
-                NSRect(x: x, y: y, width: width, height: 1).fill()
-            }
-        }
-        image.unlockFocus()
-        let pattern = NSColor(patternImage: image)
-        paperTile = pattern
-        return pattern
+    // Leaves the background to the planet behind the page.
+    var isOverSky = false {
+        didSet { if isOverSky != oldValue { needsDisplay = true } }
     }
+
+    override var isOpaque: Bool { !isOverSky && super.isOpaque }
 
     override func drawBackground(in rect: NSRect) {
-        super.drawBackground(in: rect)
-        guard paperTexture != "None" else { return }
-        texturePattern().setFill()
-        rect.fill()
-    }
-
-    // Resolve a click at the leading edge before AppKit can scroll the document.
-    func lineStart(at point: NSPoint) -> Int? {
-        guard let layout = layoutManager, let container = textContainer, !string.isEmpty else { return nil }
-        layout.ensureLayout(for: container)
-        let local = NSPoint(x: point.x - textContainerOrigin.x, y: point.y - textContainerOrigin.y)
-        let glyph = layout.glyphIndex(for: local, in: container)
-        guard glyph < layout.numberOfGlyphs else { return nil }
-        var line = NSRange()
-        let used = layout.lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: &line)
-        guard local.y >= used.minY, local.y < used.maxY, local.x <= used.minX + 2 else { return nil }
-        let start = layout.characterIndexForGlyph(at: line.location)
-        guard
-            (string as NSString).substring(with: NSRange(location: start, length: 1)).rangeOfCharacter(from: .letters)
-                != nil
-        else { return nil }
-        return start
-    }
-
-    override func mouseDown(with event: NSEvent) {
-        let point = convert(event.locationInWindow, from: nil)
-        let start =
-            event.clickCount == 1 && event.modifierFlags.intersection([.shift, .command, .option]).isEmpty
-            ? lineStart(at: point) : nil
-        super.mouseDown(with: event)
-        if let start, selectedRange().length == 0, start <= string.utf16.count {
-            setSelectedRange(NSRange(location: start, length: 0), affinity: .downstream, stillSelecting: false)
+        if !isOverSky { super.drawBackground(in: rect) }
+        if let paperTile {
+            paperTile.setFill()
+            rect.fill()
         }
     }
-    var insertBlock: ((String) -> Void)?
-    var initialEnabled: (() -> Bool)?
-    var toggleInitial: (() -> Void)?
-    var appendStyleMenus: ((NSMenu) -> Void)?
+
+    // MARK: Keys
 
     override func keyDown(with event: NSEvent) {
-        let pos = selectedRange().location
-        let content = string as NSString
-        if prefs.bool(forKey: "autoCapitalize"), selectedRange().length == 0, pos == content.length,
-            event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
-            let chars = event.characters, chars.count == 1,
-            chars.unicodeScalars.allSatisfy({ CharacterSet.lowercaseLetters.contains($0) }),
-            string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        {
-            insertText(chars.uppercased(), replacementRange: selectedRange())
-            return
-        }
-        if event.characters == "/", event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
-            pos <= content.length, pos == 0 || content.substring(with: NSRange(location: pos - 1, length: 1)) == "\n"
-        {
+        if let capital = firstLetterToCapitalize(event) {
+            insertText(capital, replacementRange: selectedRange())
+        } else if opensSlashMenu(event) {
             showSlashMenu()
-            return
+        } else {
+            super.keyDown(with: event)
         }
-        super.keyDown(with: event)
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -111,49 +47,96 @@ class Editor: NSTextView {
         return super.performKeyEquivalent(with: event)
     }
 
-    func showSlashMenu() {
-        let menu = NSMenu()
-        for (title, block) in [
-            ("Typewriter Pull Quote", "❝  Quote  ❞\n"), ("Vintage Rule", "────────────────────\n"),
-            ("Ornamental Rule", "────── ✦ ──────\n"), ("Floral Rule", "❧ ─────────── ❧\n"),
-            ("Double Rule", "════════════════════\n"), ("Literal Slash", "/"),
-        ] {
-            let item = menu.addItem(withTitle: title, action: #selector(insertMenuBlock(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = block
+    private func firstLetterToCapitalize(_ event: NSEvent) -> String? {
+        guard prefs.bool(forKey: Setting.autoCapitalize), event.isPlainTyping, let letter = event.characters,
+            letter.count == 1, letter.unicodeScalars.allSatisfy(CharacterSet.lowercaseLetters.contains),
+            selectedRange() == NSRange(location: string.utf16.count, length: 0),
+            string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else { return nil }
+        return letter.uppercased()
+    }
+
+    // A slash opens the menu only at the start of a line, so it can still be typed anywhere else.
+    private func opensSlashMenu(_ event: NSEvent) -> Bool {
+        guard event.characters == "/", event.isPlainTyping else { return false }
+        let position = selectedRange().location
+        return position == 0 || (string as NSString).character(at: position - 1) == 10
+    }
+
+    private func showSlashMenu() {
+        guard let menu = makeSlashMenu?() else { return }
+        let cursor = firstRect(forCharacterRange: selectedRange(), actualRange: nil)
+        menu.popUp(positioning: nil, at: cursor.origin, in: nil)
+    }
+
+    // MARK: Mouse
+
+    // Finds the start of the line before AppKit can scroll the page and move the text under the pointer.
+    override func mouseDown(with event: NSEvent) {
+        let isPlainClick =
+            event.clickCount == 1 && event.modifierFlags.intersection([.shift, .command, .option]).isEmpty
+        let start = isPlainClick ? lineStart(at: convert(event.locationInWindow, from: nil)) : nil
+        super.mouseDown(with: event)
+        if let start, selectedRange().length == 0, start <= string.utf16.count {
+            setSelectedRange(NSRange(location: start, length: 0), affinity: .downstream, stillSelecting: false)
         }
-        let initial = menu.addItem(
-            withTitle: initialEnabled?() == true ? "Remove Vintage Initial" : "Add Vintage Initial",
-            action: #selector(toggleMenuInitial(_:)), keyEquivalent: "")
-        initial.target = self
-        appendStyleMenus?(menu)
-        let rect = firstRect(forCharacterRange: selectedRange(), actualRange: nil)
-        menu.popUp(positioning: nil, at: NSPoint(x: rect.minX, y: rect.minY), in: nil)
     }
 
-    @objc func toggleMenuInitial(_ item: NSMenuItem) { toggleInitial?() }
-
-    @objc func insertMenuBlock(_ item: NSMenuItem) {
-        if let block = item.representedObject as? String { insertBlock?(block) }
+    // The first character of a line, when the point is at or before its left edge.
+    func lineStart(at point: NSPoint) -> Int? {
+        guard let layout = layoutManager, let container = textContainer, !string.isEmpty else { return nil }
+        layout.ensureLayout(for: container)
+        let local = NSPoint(x: point.x - textContainerOrigin.x, y: point.y - textContainerOrigin.y)
+        let glyph = layout.glyphIndex(for: local, in: container)
+        guard glyph < layout.numberOfGlyphs else { return nil }
+        var line = NSRange()
+        let used = layout.lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: &line)
+        guard local.y >= used.minY, local.y < used.maxY, local.x <= used.minX + 2 else { return nil }
+        let start = layout.characterIndexForGlyph(at: line.location)
+        let first = (string as NSString).substring(with: NSRange(location: start, length: 1))
+        return first.rangeOfCharacter(from: .letters) == nil ? nil : start
     }
 
+    // insertText may autocorrect. Words the writer already wrote go in exactly as they are.
+    func insertAsWritten(_ words: String, at range: NSRange) {
+        guard shouldChangeText(in: range, replacementString: words) else { return }
+        textStorage?.replaceCharacters(in: range, with: NSAttributedString(string: words, attributes: typingAttributes))
+        didChangeText()
+        setSelectedRange(NSRange(location: range.location + words.utf16.count, length: 0))
+    }
+
+    // MARK: Typewriter scrolling
+
+    func goTo(_ position: Int) {
+        setSelectedRange(NSRange(location: min(max(0, position), string.utf16.count), length: 0))
+        scrollRangeToVisible(selectedRange())
+        centerLine()
+    }
+
+    // Keeps the line being written in the middle of the window.
     func centerLine() {
-        guard prefs.bool(forKey: "center"), let layout = layoutManager, let container = textContainer,
-            let scroll = enclosingScrollView
+        guard prefs.bool(forKey: Setting.typewriterScrolling), let layout = layoutManager,
+            let container = textContainer, let scroll = enclosingScrollView
         else { return }
         layout.ensureLayout(for: container)
-        let i = selectedRange().location
-        let rect =
-            string.isEmpty
-            ? NSRect(x: 0, y: 0, width: 1, height: 30)
-            : i == (string as NSString).length && !layout.extraLineFragmentRect.isEmpty
-                ? layout.extraLineFragmentRect
-                : layout.lineFragmentRect(
-                    forGlyphAt: layout.glyphIndexForCharacter(at: max(0, min(i, (string as NSString).length - 1))),
-                    effectiveRange: nil)
-        // Keep the chapter heading centered until the opening line wraps.
-        let offset = rect.minY < 1 ? 0 : max(0, textContainerOrigin.y + rect.midY - scroll.contentSize.height / 2)
+        let line = cursorLine(in: layout)
+        // On the first line the title stays in the middle instead.
+        let isFirstLine = line.minY < 1
+        let offset = isFirstLine ? 0 : max(0, textContainerOrigin.y + line.midY - scroll.contentSize.height / 2)
         scroll.contentView.scroll(to: NSPoint(x: 0, y: offset))
         scroll.reflectScrolledClipView(scroll.contentView)
     }
+
+    private func cursorLine(in layout: NSLayoutManager) -> NSRect {
+        let length = string.utf16.count
+        guard length > 0 else { return .zero }
+        let position = selectedRange().location
+        if position == length && !layout.extraLineFragmentRect.isEmpty { return layout.extraLineFragmentRect }
+        let glyph = layout.glyphIndexForCharacter(at: min(position, length - 1))
+        return layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+    }
+}
+
+extension NSEvent {
+    fileprivate var isPlainTyping: Bool { modifierFlags.intersection([.command, .control, .option]).isEmpty }
 }

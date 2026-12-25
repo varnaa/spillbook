@@ -33,6 +33,18 @@
     "choices" : [
 
     ],
+    "title" : "Moon Phases Rule"
+  },
+  {
+    "choices" : [
+
+    ],
+    "title" : "Orbit Rule"
+  },
+  {
+    "choices" : [
+
+    ],
     "title" : "Literal Slash"
   },
   {
@@ -51,6 +63,23 @@
       "Remove Highlight"
     ],
     "title" : "Highlighter"
+  },
+  {
+    "choices" : [
+      "Lagoon",
+      "Rose",
+      "Honey",
+      "Sage",
+      "Lavender",
+      "Name the Colours…"
+    ],
+    "title" : "Read One Colour"
+  },
+  {
+    "choices" : [
+      "Tuck a Thought Away…"
+    ],
+    "title" : "Pocket"
   },
   {
     "choices" : [
@@ -75,9 +104,27 @@
       "Fleuron    ── ❦ ──",
       "Diamond    ── ◇ ──",
       "Floral    ❧ ─ ❧",
-      "Stars    · ✦ ·"
+      "Stars    · ✦ ·",
+      "Orbit    ─ · ◯ · ─",
+      "Crescents    ☾ ── ☽"
     ],
     "title" : "Title Divider"
+  },
+  {
+    "choices" : [
+      "Theme Default",
+      "None",
+      "Surya (Sun)",
+      "Chandra (Moon)",
+      "Mangala (Mars)",
+      "Budha (Mercury)",
+      "Guru (Jupiter)",
+      "Shukra (Venus)",
+      "Shani (Saturn)",
+      "Rahu (North Node)",
+      "Ketu (South Node)"
+    ],
+    "title" : "Planet"
   },
   {
     "choices" : [
@@ -106,7 +153,9 @@
     "choices" : [
       "Standard",
       "Gold",
-      "Ruby"
+      "Ruby",
+      "Emerald",
+      "Sapphire"
     ],
     "title" : "Illuminated Initial"
   },
@@ -129,7 +178,8 @@
       "None",
       "Botanical",
       "Celestial",
-      "Victorian"
+      "Victorian",
+      "Planets"
     ],
     "title" : "Chapter Ornament"
   }
